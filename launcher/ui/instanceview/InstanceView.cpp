@@ -195,6 +195,17 @@ void InstanceView::updateScrollbar()
 
 void InstanceView::updateGeometries()
 {
+    // Qt may request a layout while MainWindow is applying the initial widget style,
+    // before the instance proxy model has been attached to this view.
+    if (!model()) {
+        m_geometryCache.clear();
+        qDeleteAll(m_groups);
+        m_groups.clear();
+        updateScrollbar();
+        viewport()->update();
+        return;
+    }
+
     m_geometryCache.clear();
 
     QMap<LocaleString, VisualGroup*> cats;
