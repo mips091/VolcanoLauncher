@@ -134,12 +134,12 @@ protected:
         animation->setDuration(210);
         animation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
         animation->setStartValue(m_button->iconSize());
-        animation->setEndValue(active ? QSize(m_base.width() + 3, m_base.height() + 3) : m_base);
+        animation->setEndValue(active ? QSize(m_base.width() + 5, m_base.height() + 5) : m_base);
         auto heightAnimation = new QPropertyAnimation(m_button, "minimumHeight", m_button);
         heightAnimation->setDuration(210);
         heightAnimation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
         heightAnimation->setStartValue(m_button->minimumHeight());
-        heightAnimation->setEndValue(active ? m_baseHeight + 3 : m_baseHeight);
+        heightAnimation->setEndValue(active ? m_baseHeight + 4 : m_baseHeight);
         QObject::connect(animation, &QPropertyAnimation::finished, animation, &QObject::deleteLater);
         QObject::connect(heightAnimation, &QPropertyAnimation::finished, heightAnimation, &QObject::deleteLater);
         animation->start();
@@ -252,15 +252,15 @@ public:
         target->setGraphicsEffect(this);
         m_animation.setDuration(440);
         m_animation.setStartValue(0.0);
-        m_animation.setKeyValueAt(0.18, 3.8);
-        m_animation.setKeyValueAt(0.38, -3.0);
-        m_animation.setKeyValueAt(0.58, 2.0);
-        m_animation.setKeyValueAt(0.78, -0.9);
+        m_animation.setKeyValueAt(0.18, 5.2);
+        m_animation.setKeyValueAt(0.38, -4.0);
+        m_animation.setKeyValueAt(0.58, 2.8);
+        m_animation.setKeyValueAt(0.78, -1.3);
         m_animation.setEndValue(0.0);
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
-            m_scale = 1.0 + (qAbs(m_angle) / 3.8) * 0.035;
+            m_scale = 1.0 + (qAbs(m_angle) / 5.2) * 0.055;
             update();
         });
     }
@@ -686,40 +686,152 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto wallpaperAction = new QAction(QIcon::fromTheme("preferences-desktop-wallpaper"), tr("Wallpaper"), this);
         wallpaperAction->setObjectName(QStringLiteral("volcanoWallpaperAction"));
-        wallpaperAction->setToolTip(tr("Choose a Volcano wallpaper or a local image"));
+        wallpaperAction->setToolTip(tr("Browse wallpapers and choose one without leaving Volcano"));
         ui->mainToolBar->addAction(wallpaperAction);
-        connect(wallpaperAction, &QAction::triggered, this, [this] {
-            QMenu menu(this);
-            auto choose = menu.addAction(tr("Choose local image…"));
-            auto reset = menu.addAction(tr("Use Volcano default wave"));
-            auto selected = menu.exec(QCursor::pos());
-            if (selected == choose) {
-                const QString file = QFileDialog::getOpenFileName(this, tr("Choose launcher wallpaper"), QDir::homePath(),
-                    tr("Images (*.png *.jpg *.jpeg *.webp *.bmp)"));
-                if (file.isEmpty()) return;
-                QPixmap image(file);
-                if (image.isNull()) {
-                    QMessageBox::warning(this, tr("Wallpaper"), tr("The selected image could not be loaded."));
-                    return;
-                }
-                APPLICATION->settings()->set("VolcanoWallpaper", QFileInfo(file).absoluteFilePath());
-            } else if (selected == reset) {
-                APPLICATION->settings()->set("VolcanoWallpaper", QString());
-            } else {
-                return;
-            }
-            const QString path = APPLICATION->settings()->get("VolcanoWallpaper").toString();
+        auto wallpaperSetting = APPLICATION->settings()->getOrRegisterSetting("VolcanoWallpaper");
+        auto applyWallpaper = [this, wallpaperSetting](const QString& path) {
+            wallpaperSetting->set(path);
             if (path.isEmpty()) {
                 ui->centralWidget->setStyleSheet(QString());
-            } else {
-                const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
-                ui->centralWidget->setStyleSheet(QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+                return;
             }
+            const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
+            ui->centralWidget->setStyleSheet(
+                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+        };
+        connect(wallpaperAction, &QAction::triggered, this, [this, applyWallpaper] {
+            auto* dialog = new QDialog(this);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setWindowTitle(tr("Volcano Wallpaper Gallery"));
+            dialog->resize(820, 610);
+            auto* root = new QVBoxLayout(dialog);
+            root->setContentsMargins(18, 18, 18, 18);
+            root->setSpacing(12);
+
+            auto* heading = new QLabel(tr("Choose your atmosphere"), dialog);
+            heading->setStyleSheet("font-size:22px;font-weight:900;color:#fff4fb;");
+            auto* subtitle = new QLabel(tr("Browse curated wallpapers here, preview them, and apply instantly."), dialog);
+            subtitle->setStyleSheet("color:rgba(255,240,250,175);");
+            root->addWidget(heading);
+            root->addWidget(subtitle);
+
+            auto* toolbar = new QHBoxLayout();
+            auto* localButton = new QPushButton(tr("Import image…"), dialog);
+            auto* resetButton = new QPushButton(tr("Reset wallpaper"), dialog);
+            toolbar->addWidget(localButton);
+            toolbar->addWidget(resetButton);
+            toolbar->addStretch(1);
+            root->addLayout(toolbar);
+
+            auto* scroll = new QScrollArea(dialog);
+            scroll->setWidgetResizable(true);
+            scroll->setFrameShape(QFrame::NoFrame);
+            auto* gallery = new QWidget(scroll);
+            auto* grid = new QGridLayout(gallery);
+            grid->setContentsMargins(6, 6, 6, 6);
+            grid->setHorizontalSpacing(14);
+            grid->setVerticalSpacing(14);
+            scroll->setWidget(gallery);
+            root->addWidget(scroll, 1);
+
+            dialog->setStyleSheet(R"(
+                QDialog { background:#171321; color:#fff4fb; }
+                QPushButton { color:white; background:rgba(255,255,255,20);
+                    border:1px solid rgba(255,255,255,65); border-radius:12px;
+                    padding:9px 15px; font-weight:700; }
+                QPushButton:hover { background:rgba(231,91,145,105); border-color:rgba(255,255,255,150); }
+                QScrollArea { background:transparent; }
+                QScrollBar:vertical { width:8px; background:transparent; }
+                QScrollBar::handle:vertical { background:rgba(255,255,255,90); border-radius:4px; min-height:28px; }
+            )");
+
+            auto* network = new QNetworkAccessManager(dialog);
+            auto saveAndApply = [this, dialog, applyWallpaper](const QByteArray& bytes, const QString& name) {
+                QPixmap image;
+                if (!image.loadFromData(bytes)) {
+                    QMessageBox::warning(dialog, tr("Wallpaper"), tr("The selected image could not be decoded."));
+                    return;
+                }
+                const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/wallpapers";
+                if (!QDir().mkpath(directory)) {
+                    QMessageBox::warning(dialog, tr("Wallpaper"), tr("Could not create the wallpaper folder."));
+                    return;
+                }
+                const QString path = directory + "/" + name + ".jpg";
+                QFile output(path);
+                if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size()) {
+                    QMessageBox::warning(dialog, tr("Wallpaper"), tr("Could not save this wallpaper locally."));
+                    return;
+                }
+                applyWallpaper(path);
+                dialog->accept();
+            };
+            connect(localButton, &QPushButton::clicked, dialog, [this, dialog, applyWallpaper] {
+                const QString file = QFileDialog::getOpenFileName(dialog, tr("Choose launcher wallpaper"), QDir::homePath(),
+                    tr("Images (*.png *.jpg *.jpeg *.webp *.bmp)"));
+                if (file.isEmpty()) return;
+                if (QPixmap(file).isNull()) {
+                    QMessageBox::warning(dialog, tr("Wallpaper"), tr("The selected image could not be loaded."));
+                    return;
+                }
+                applyWallpaper(QFileInfo(file).absoluteFilePath());
+                dialog->accept();
+            });
+            connect(resetButton, &QPushButton::clicked, dialog, [applyWallpaper, dialog] {
+                applyWallpaper(QString());
+                dialog->accept();
+            });
+
+            const QStringList names = {
+                QStringLiteral("Crimson Coast"), QStringLiteral("Alpine Mist"), QStringLiteral("Golden Valley"),
+                QStringLiteral("Deep Ocean"), QStringLiteral("Forest Dawn"), QStringLiteral("Midnight Lake")
+            };
+            const QStringList urls = {
+                QStringLiteral("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=88"),
+                QStringLiteral("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=88"),
+                QStringLiteral("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=88"),
+                QStringLiteral("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=88"),
+                QStringLiteral("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=88"),
+                QStringLiteral("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=88")
+            };
+            for (int i = 0; i < names.size(); ++i) {
+                auto* card = new QToolButton(gallery);
+                card->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                card->setText(names.at(i));
+                card->setIconSize(QSize(236, 132));
+                card->setFixedSize(254, 174);
+                card->setCursor(Qt::PointingHandCursor);
+                card->setStyleSheet("QToolButton{color:white;font-weight:800;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,42),stop:1 rgba(190,65,130,35));border:1px solid rgba(255,255,255,80);border-top:1px solid rgba(255,255,255,150);border-radius:16px;padding:7px;} QToolButton:hover{background:rgba(230,90,150,95);border:1px solid rgba(255,255,255,190);}");
+                grid->addWidget(card, i / 3, i % 3);
+                const QUrl imageUrl(urls.at(i));
+                auto* previewReply = network->get(QNetworkRequest(imageUrl));
+                connect(previewReply, &QNetworkReply::finished, card, [previewReply, card] {
+                    QPixmap preview;
+                    if (previewReply->error() == QNetworkReply::NoError && preview.loadFromData(previewReply->readAll()))
+                        card->setIcon(QIcon(preview.scaled(QSize(236, 132), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation)));
+                    previewReply->deleteLater();
+                });
+                connect(card, &QToolButton::clicked, dialog, [network, imageUrl, names, i, saveAndApply = saveAndApply] {
+                    auto* download = network->get(QNetworkRequest(imageUrl));
+                    QObject::connect(download, &QNetworkReply::finished, download, [download, saveAndApply, names, i] {
+                        const QByteArray bytes = download->readAll();
+                        if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
+                            QMessageBox::warning(nullptr, QObject::tr("Wallpaper"), QObject::tr("Could not download this wallpaper."));
+                        } else {
+                            saveAndApply(bytes, QStringLiteral("volcano-") + QString::number(i + 1));
+                        }
+                        download->deleteLater();
+                    });
+                });
+            }
+            grid->setColumnStretch(3, 1);
+            dialog->show();
         });
-        const QString savedWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
+        const QString savedWallpaper = wallpaperSetting->get().toString();
         if (!savedWallpaper.isEmpty() && QFileInfo::exists(savedWallpaper)) {
             const QString encoded = QUrl::fromLocalFile(savedWallpaper).toString(QUrl::FullyEncoded);
-            ui->centralWidget->setStyleSheet(QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+            ui->centralWidget->setStyleSheet(
+                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
         }
 
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
@@ -940,7 +1052,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->newsToolBar->hide();
         ui->instanceToolBar->hide();
 
-        auto* shell = new QFrame(ui->centralWidget);
+        // Remove leftover Designer placeholders/spacers before installing the custom workspace.\n        // They otherwise reserve geometry and appear as empty dock regions.\n        while (QLayoutItem* item = ui->horizontalLayout->takeAt(0)) {\n            if (QWidget* widget = item->widget()) {\n                widget->hide();\n                widget->setParent(ui->centralWidget);\n            }\n            delete item;\n        }\n\n        auto* shell = new QFrame(ui->centralWidget);
         shell->setObjectName(QStringLiteral("volcanoGlassShell"));
         shell->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         // iOS 27-inspired Liquid Glass: diffused tinted surfaces, darker glass
@@ -1034,7 +1146,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     stop:1 rgba(255, 255, 255, 19));
                 border: 1px solid rgba(255, 255, 255, 82);
                 border-top: 1px solid rgba(255, 255, 255, 145);
-                border-radius: 18px;
+                border-radius: 20px;
             }
             QToolButton#volcanoGlassFeature:hover {
                 background: rgba(255, 255, 255, 68);
@@ -1175,8 +1287,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setObjectName(QStringLiteral("volcanoGlassFeature"));
             card->setText(title + QStringLiteral("\n") + detail);
             card->setIcon(QIcon::fromTheme(icon));
+            card->setIconSize(QSize(38, 38));
             card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            card->setMinimumHeight(76);
+            card->setMinimumHeight(94);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
             new VolcanoHoverAnimator(card);
