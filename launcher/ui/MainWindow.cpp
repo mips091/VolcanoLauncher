@@ -88,6 +88,13 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QWebEngineView>
+#include <QHttpMultiPart>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTimer>
+#include <functional>
 #include <QPixmap>
 #include <memory>
 
@@ -156,18 +163,20 @@ class VolcanoWobbleEffect final : public QGraphicsEffect
 public:
     explicit VolcanoWobbleEffect(QWidget* target) : QGraphicsEffect(), m_animation(this)
     {
+        target->setAttribute(Qt::WA_Hover, true);
+        target->setMouseTracking(true);
         target->installEventFilter(this);
-        m_animation.setDuration(520);
+        m_animation.setDuration(440);
         m_animation.setStartValue(0.0);
-        m_animation.setKeyValueAt(0.22, 2.6);
-        m_animation.setKeyValueAt(0.43, -2.1);
-        m_animation.setKeyValueAt(0.64, 1.35);
-        m_animation.setKeyValueAt(0.82, -0.65);
+        m_animation.setKeyValueAt(0.18, 3.8);
+        m_animation.setKeyValueAt(0.38, -3.0);
+        m_animation.setKeyValueAt(0.58, 2.0);
+        m_animation.setKeyValueAt(0.78, -0.9);
         m_animation.setEndValue(0.0);
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
-            m_scale = 1.0 + (qAbs(m_angle) / 2.6) * 0.018;
+            m_scale = 1.0 + (qAbs(m_angle) / 3.8) * 0.035;
             update();
         });
     }
@@ -182,7 +191,7 @@ public:
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override
     {
-        if (event->type() == QEvent::Enter) {
+        if (event->type() == QEvent::Enter || event->type() == QEvent::HoverEnter) {
             wobble();
         } else if (event->type() == QEvent::Leave) {
             m_animation.stop();
