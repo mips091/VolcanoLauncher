@@ -139,15 +139,8 @@ protected:
         animation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
         animation->setStartValue(m_button->iconSize());
         animation->setEndValue(active ? QSize(m_base.width() + 5, m_base.height() + 5) : m_base);
-        auto heightAnimation = new QPropertyAnimation(m_button, "minimumHeight", m_button);
-        heightAnimation->setDuration(210);
-        heightAnimation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
-        heightAnimation->setStartValue(m_button->minimumHeight());
-        heightAnimation->setEndValue(active ? m_baseHeight + 4 : m_baseHeight);
         QObject::connect(animation, &QPropertyAnimation::finished, animation, &QObject::deleteLater);
-        QObject::connect(heightAnimation, &QPropertyAnimation::finished, heightAnimation, &QObject::deleteLater);
         animation->start();
-        heightAnimation->start();
         return false;
     }
 private:
@@ -1137,21 +1130,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         )"));
         shell->setAttribute(Qt::WA_TranslucentBackground, true);
-        auto* ambientGlow = new QGraphicsDropShadowEffect(shell);
-        ambientGlow->setOffset(0, 0);
-        ambientGlow->setBlurRadius(30);
-        ambientGlow->setColor(QColor(238, 28, 52, 105));
-        shell->setGraphicsEffect(ambientGlow);
-        auto* glowPulse = new QVariantAnimation(shell);
-        glowPulse->setDuration(2600);
-        glowPulse->setStartValue(22.0);
-        glowPulse->setEndValue(46.0);
-        glowPulse->setEasingCurve(QEasingCurve::InOutSine);
-        glowPulse->setLoopCount(-1);
-        QObject::connect(glowPulse, &QVariantAnimation::valueChanged, ambientGlow, [ambientGlow](const QVariant& value) {
-            ambientGlow->setBlurRadius(value.toReal());
-        });
-        glowPulse->start();
+        // Avoid a graphics effect on the shell: Qt renders the entire child tree to an offscreen
+        // surface for effects, which can clip/shift layouts on some platform styles.
         shell->setStyleSheet(QStringLiteral(R"(
             QFrame#volcanoGlassShell {
                 color: #fff8f7;
@@ -1255,12 +1235,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto* sidebar = new QFrame(shell);
         sidebar->setObjectName(QStringLiteral("volcanoGlassSidebar"));
-        sidebar->setFixedWidth(208);
+        sidebar->setFixedWidth(196);
         auto* sideLayout = new QVBoxLayout(sidebar);
         // Extra top inset prevents the brand/nav area from colliding with
         // window chrome or the first content row on compact desktop layouts.
-        sideLayout->setContentsMargins(22, 34, 16, 22);
-        sideLayout->setSpacing(11);
+        sideLayout->setContentsMargins(18, 24, 14, 18);
+        sideLayout->setSpacing(8);
         auto* brand = new QLabel(QStringLiteral("VOLCANO"), sidebar);
         brand->setObjectName(QStringLiteral("volcanoGlassBrand"));
         auto* brandCaption = new QLabel(tr("MINECRAFT GAME HUB"), sidebar);
@@ -1276,11 +1256,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setIcon(QIcon::fromTheme(icon));
             button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
             button->setCursor(Qt::PointingHandCursor);
-            button->setMinimumHeight(38);
+            button->setFixedHeight(40);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
             new VolcanoHoverAnimator(button);
-            new VolcanoWobbleEffect(button);
+            // Keep navigation geometry fixed; hover only animates the icon.
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
@@ -1316,8 +1296,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* center = new QWidget(shell);
         center->setObjectName(QStringLiteral("volcanoGlassCenter"));
         auto* centerLayout = new QVBoxLayout(center);
-        centerLayout->setContentsMargins(26, 30, 24, 22);
-        centerLayout->setSpacing(14);
+        centerLayout->setContentsMargins(24, 22, 22, 18);
+        centerLayout->setSpacing(12);
         auto* centerHeader = new QHBoxLayout();
         auto* headingBox = new QVBoxLayout();
         headingBox->setSpacing(3);
@@ -1330,7 +1310,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         headingBox->addWidget(eyebrow);
         headingBox->addWidget(heading);
         headingBox->addWidget(subtitle);
-        centerHeader->addLayout(headingBox);
+        centerHeader->addLayout(headingBox, 1);
         centerHeader->addStretch(1);
         auto* addInstanceButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), center);
         addInstanceButton->setObjectName(QStringLiteral("volcanoGlassPrimary"));
@@ -1349,17 +1329,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setIcon(QIcon::fromTheme(icon));
             card->setIconSize(QSize(38, 38));
             card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            card->setMinimumHeight(94);
+            card->setFixedHeight(88);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
             new VolcanoHoverAnimator(card);
-            new VolcanoWobbleEffect(card);
+            // No transform effect on cards: preserve clean alignment while hovering.
             if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
             featuredRow->addWidget(card);
         };
-        addFeature(tr("Play now"), tr("Launch your selected instance"), "media-playback-start", ui->actionLaunchInstance);
+        addFeature(tr("Play now"), tr("Launch selected instance"), "media-playback-start", ui->actionLaunchInstance);
         addFeature(tr("Skin Studio"), tr("Browse and change your look"), "user-identity", skinActionRef);
-        addFeature(tr("Music & video"), tr("Listen and watch in Volcano"), "audio-headphones", musicActionRef);
+        addFeature(tr("Music & video"), tr("Listen in Volcano"), "audio-headphones", musicActionRef);
         centerLayout->addLayout(featuredRow);
 
         auto* libraryHeader = new QHBoxLayout();
@@ -1392,7 +1372,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // through the selected instance context menu and keyboard shortcuts.
         // Bottom-right glass player/action dock removed for a cleaner layout.
 
-        ui->horizontalLayout->setContentsMargins(24, 26, 24, 22);
+        ui->horizontalLayout->setContentsMargins(16, 16, 16, 14);
         ui->horizontalLayout->setSpacing(0);
         ui->horizontalLayout->addWidget(shell, 1);
         // Restore the selected wallpaper after the crimson workspace stylesheet is installed.
