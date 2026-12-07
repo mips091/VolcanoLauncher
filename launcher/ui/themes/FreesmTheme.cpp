@@ -83,34 +83,34 @@ bool FreesmTheme::hasStyleSheet()
 
 QString FreesmTheme::appStyleSheet()
 {
-    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #11141c,stop:0.42 #24151d,stop:0.72 #5b171e,stop:1 #a52b2b)}
+    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #100b12,stop:0.28 #260b16,stop:0.56 #4a101d,stop:0.78 #781b29,stop:1 #b72b3c)}
 QWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
-QWidget{color:#eaf0f7;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
-QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,42),stop:0.22 rgba(255,255,255,18),stop:0.58 rgba(70,34,43,145),stop:1 rgba(156,39,42,105));border:1px solid rgba(255,255,255,78);border-top:1px solid rgba(255,255,255,125);border-radius:20px;margin:12px 14px 8px}
+QWidget{color:#eaf0f7;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:9pt}
+QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,42),stop:0.22 rgba(255,255,255,18),stop:0.58 rgba(70,34,43,145),stop:1 rgba(156,39,42,105));border:1px solid rgba(255,255,255,78);border-top:1px solid rgba(255,255,255,125);border-radius:16px;margin:7px 9px 5px}
 QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:#fff4ec}
 QLabel#volcanoBrandSubtitle{font-size:9pt;color:#bdc9d8}
 QLabel#volcanoBrandTag{color:#ffb184;background:rgba(240,113,61,34);border:1px solid rgba(255,157,105,90);border-radius:12px;padding:8px 13px;font-size:8pt;font-weight:700}
 QMenuBar{background:rgba(24,31,41,225);border-bottom:1px solid rgba(255,255,255,24);padding:6px 10px}
 QMenuBar::item{padding:8px 12px;border-radius:9px} QMenuBar::item:selected{background:rgba(255,255,255,22);color:#ffad7e}
 QMenu{background:rgba(29,38,50,248);border:1px solid rgba(255,255,255,45);padding:7px;border-radius:11px} QMenu::item{padding:9px 28px 9px 13px;border-radius:8px} QMenu::item:selected{background:rgba(240,113,61,45);color:#ffc09e}
-QToolBar{background:rgba(25,30,41,168);border:0;border-bottom:1px solid rgba(255,255,255,42);spacing:6px;padding:6px 9px}
+QToolBar{background:rgba(25,30,41,168);border:0;border-bottom:1px solid rgba(255,255,255,42);spacing:6px;padding:3px 6px}
 QToolBar::separator{background:rgba(255,255,255,42);width:1px;height:22px;margin:4px 8px}
-QToolButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 rgba(255,255,255,30),stop:1 rgba(255,255,255,8));border:1px solid rgba(255,255,255,42);border-top:1px solid rgba(255,255,255,82);border-radius:11px;padding:6px 10px;color:#e6edf5}
+QToolButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 rgba(255,255,255,30),stop:1 rgba(255,255,255,8));border:1px solid rgba(255,255,255,42);border-top:1px solid rgba(255,255,255,82);border-radius:9px;padding:4px 8px;color:#e6edf5}
 QToolButton:hover{background:rgba(255,255,255,48);border-color:rgba(255,170,130,155);color:#fff}
 QToolButton:pressed,QToolButton:checked,QToolButton:on{background:rgba(240,113,61,55);border-color:rgba(255,155,105,125);color:#ffc09e}
-QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 rgba(255,255,255,42),stop:1 rgba(55,65,81,155));border:1px solid rgba(255,255,255,72);border-top:1px solid rgba(255,255,255,115);border-radius:11px;padding:6px 13px;color:#f1f5f9}
+QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 rgba(255,255,255,42),stop:1 rgba(55,65,81,155));border:1px solid rgba(255,255,255,72);border-top:1px solid rgba(255,255,255,115);border-radius:9px;padding:4px 10px;color:#f1f5f9}
 QPushButton:hover{background:rgba(255,255,255,30);border-color:rgba(255,155,105,145)}
 QPushButton:pressed{background:rgba(240,113,61,75);padding-top:10px;padding-bottom:8px}
 QPushButton:default{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff9a65,stop:1 #e85f2e);border-color:#ffb184;color:#211710;font-weight:800}
-QLineEdit,QPlainTextEdit,QTextEdit,QSpinBox,QDoubleSpinBox,QComboBox,QDateEdit,QTimeEdit{background:rgba(13,19,27,190);border:1px solid rgba(255,255,255,42);border-radius:10px;padding:6px 9px;selection-background-color:#e96b39;selection-color:#11151b}
+QLineEdit,QPlainTextEdit,QTextEdit,QSpinBox,QDoubleSpinBox,QComboBox,QDateEdit,QTimeEdit{background:rgba(13,19,27,190);border:1px solid rgba(255,255,255,42);border-radius:10px;padding:3px 6px;selection-background-color:#e96b39;selection-color:#11151b}
 QLineEdit:focus,QPlainTextEdit:focus,QTextEdit:focus,QSpinBox:focus,QComboBox:focus{border:1px solid #ff9564;background:rgba(20,27,37,235)}
-QGroupBox{border:1px solid rgba(255,255,255,35);border-radius:14px;margin-top:18px;padding:15px 11px 11px;background:rgba(32,42,55,125)}
+QGroupBox{border:1px solid rgba(255,255,255,35);border-radius:11px;margin-top:14px;padding:10px 8px 8px;background:rgba(32,42,55,125)}
 QGroupBox::title{subcontrol-origin:margin;left:13px;padding:0 8px;color:#ffad7e;font-weight:700}
 QTabWidget::pane{border:1px solid rgba(255,255,255,35);border-radius:12px;background:rgba(24,32,43,170)}
-QTabBar::tab{background:rgba(255,255,255,8);border:1px solid rgba(255,255,255,20);padding:10px 16px;margin-right:4px;border-top-left-radius:9px;border-top-right-radius:9px}
+QTabBar::tab{background:rgba(255,255,255,8);border:1px solid rgba(255,255,255,20);padding:7px 11px;margin-right:4px;border-top-left-radius:9px;border-top-right-radius:9px}
 QTabBar::tab:selected{background:rgba(240,113,61,38);color:#ffc09e;border-bottom-color:#f07843}
-QListView,QTreeView,QTableView{background:rgba(15,20,29,158);alternate-background-color:rgba(255,255,255,9);border:1px solid rgba(255,255,255,48);border-top:1px solid rgba(255,255,255,75);border-radius:15px;outline:0;gridline-color:rgba(255,255,255,20)}
-QListView::item,QTreeView::item,QTableView::item{padding:8px;border-radius:7px}
+QListView,QTreeView,QTableView{background:rgba(15,20,29,158);alternate-background-color:rgba(255,255,255,9);border:1px solid rgba(255,255,255,48);border-top:1px solid rgba(255,255,255,75);border-radius:11px;outline:0;gridline-color:rgba(255,255,255,20)}
+QListView::item,QTreeView::item,QTableView::item{padding:5px;border-radius:6px}
 QListView::item:hover,QTreeView::item:hover,QTableView::item:hover{background:rgba(255,255,255,18)}
 QListView::item:selected,QTreeView::item:selected,QTableView::item:selected{background:rgba(240,113,61,58);color:#ffe0ce}
 QHeaderView::section{background:rgba(255,255,255,12);color:#d5deea;border:0;border-bottom:1px solid rgba(255,255,255,35);padding:9px;font-weight:700}
