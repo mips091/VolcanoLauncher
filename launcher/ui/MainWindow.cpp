@@ -51,6 +51,7 @@
 #include <QGraphicsEffect>
 #include <QPainter>
 #include <QVariantAnimation>
+#include <QPropertyAnimation>
 #include <QFileInfo>
 #include <QUrl>
 #include <QUrlQuery>
@@ -110,6 +111,36 @@
 #include <memory>
 
 namespace {
+class VolcanoHoverAnimator final : public QObject {
+public:
+    explicit VolcanoHoverAnimator(QToolButton* button) : QObject(button), m_button(button), m_base(button->iconSize())
+    {
+        button->setAttribute(Qt::WA_Hover, true);
+        button->setMouseTracking(true);
+        button->installEventFilter(this);
+    }
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched != m_button) return QObject::eventFilter(watched, event);
+        if (event->type() != QEvent::Enter && event->type() != QEvent::Leave &&
+            event->type() != QEvent::HoverEnter && event->type() != QEvent::HoverLeave)
+            return QObject::eventFilter(watched, event);
+        const bool active = event->type() == QEvent::Enter || event->type() == QEvent::HoverEnter;
+        auto animation = new QPropertyAnimation(m_button, "iconSize", m_button);
+        animation->setDuration(170);
+        animation->setEasingCurve(QEasingCurve::OutCubic);
+        animation->setStartValue(m_button->iconSize());
+        animation->setEndValue(active ? QSize(m_base.width() + 2, m_base.height() + 2) : m_base);
+        QObject::connect(animation, &QPropertyAnimation::finished, animation, &QObject::deleteLater);
+        animation->start();
+        return false;
+    }
+private:
+    QToolButton* m_button;
+    QSize m_base;
+};
+
 class VolcanoAdFilter final : public QWebEngineUrlRequestInterceptor {
 public:
     using QWebEngineUrlRequestInterceptor::QWebEngineUrlRequestInterceptor;
@@ -923,6 +954,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->horizontalLayout->setContentsMargins(6, 4, 6, 4);
         ui->horizontalLayout->setSpacing(4);
         ui->mainToolBar->setIconSize(QSize(14, 14));
+        QTimer::singleShot(0, this, [this] {
+            for (auto* button : ui->mainToolBar->findChildren<QToolButton*>()) {
+                if (!button->property("volcanoHoverMotion").toBool()) {
+                    new VolcanoHoverAnimator(button);
+                    button->setProperty("volcanoHoverMotion", true);
+                }
+            }
+        });
         ui->mainToolBar->setContentsMargins(3, 2, 3, 2);
         ui->mainToolBar->setStyleSheet("QToolButton{padding:3px 5px;min-height:24px;}");
         ui->instanceToolBar->setIconSize(QSize(13, 13));
