@@ -89,7 +89,9 @@ InstanceView::InstanceView(QWidget* parent) : QAbstractItemView(parent)
     // have TheCat=true, which loads a legacy :/backgrounds resource before
     // MainWindow has a chance to apply the Volcano background preference.
     APPLICATION->settings()->set("TheCat", false);
+    APPLICATION->settings()->set("Snow", false);
     setPaintCat(false);
+    setPaintSnow(false);
     connect(verticalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
     connect(horizontalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
 }
