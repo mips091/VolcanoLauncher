@@ -172,7 +172,7 @@ public:
                 const qreal t = qreal(i) / sampleCount;
                 const qreal envelope = (1.0 - t) * (1.0 - t);
                 const qreal frequency = 1180.0 - 420.0 * t;
-                const qreal sample = qSin(2.0 * M_PI * frequency * qreal(i) / sampleRate) * envelope * 5200.0;
+                const qreal sample = qSin(2.0 * 3.14159265358979323846 * frequency * qreal(i) / sampleRate) * envelope * 5200.0;
                 const qint16 value = qint16(sample);
                 pcm.append(char(value & 0xff));
                 pcm.append(char((quint16(value) >> 8) & 0xff));
@@ -757,7 +757,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
             ui->centralWidget->setStyleSheet(
-                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+                QStringLiteral("QWidget#centralWidget{border-image:url(\\\"%1\\\") 0 0 0 0 stretch stretch;}").arg(encoded));
         };
         connect(wallpaperAction, &QAction::triggered, this, [this, applyWallpaper] {
             auto* dialog = new QDialog(this);
@@ -1155,17 +1155,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         shell->setStyleSheet(QStringLiteral(R"(
             QFrame#volcanoGlassShell {
                 color: #fff8f7;
-                background: rgba(38, 12, 18, 172);
+                background: rgba(35, 7, 13, 112);
                 border: 1px solid rgba(255, 255, 255, 92);
                 border-top: 1px solid rgba(255, 255, 255, 190);
                 border-left: 1px solid rgba(255, 225, 225, 120);
                 border-radius: 28px;
             }
             QFrame#volcanoGlassSidebar {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(255, 255, 255, 48),
-                    stop:0.18 rgba(255, 255, 255, 24),
-                    stop:1 rgba(255, 255, 255, 10));
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 255, 255, 76),
+                    stop:0.16 rgba(255, 255, 255, 35),
+                    stop:0.52 rgba(210, 35, 55, 32),
+                    stop:1 rgba(255, 255, 255, 12));
                 border: 1px solid rgba(255, 255, 255, 72);
                 border-top: 1px solid rgba(255, 255, 255, 150);
                 border-right: 1px solid rgba(255, 190, 190, 62);
@@ -1210,8 +1211,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             QToolButton#volcanoGlassFeature {
                 color: #fffafa; text-align: left; padding: 15px 17px;
-                background: rgba(255, 255, 255, 24);
-                border: 1px solid rgba(255, 255, 255, 95);
+                background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
+                    stop:0 rgba(255, 255, 255, 58), stop:0.12 rgba(255, 255, 255, 28),
+                    stop:0.58 rgba(200, 28, 48, 30), stop:1 rgba(255, 255, 255, 12));
+                border: 1px solid rgba(255, 255, 255, 125);
                 border-top: 1px solid rgba(255, 255, 255, 205);
                 border-left: 1px solid rgba(255, 230, 230, 125);
                 border-radius: 22px;
