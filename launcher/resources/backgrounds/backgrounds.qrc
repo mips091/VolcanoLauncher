@@ -1,6 +1,7 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
-    <qresource prefix="/backgrounds">\n        <file alias="volcano-wave">volcano-wave.svg</file>
+    <qresource prefix="/backgrounds">
+        <file alias="volcano-wave">volcano-wave.svg</file>
         <file alias="miside-screenshot">miside-screenshot.png</file>
         <file alias="maxwell-christmas-gif">maxwell-christmas.gif</file>
         <file alias="konata-gif">konata.gif</file>
