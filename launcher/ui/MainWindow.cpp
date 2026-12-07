@@ -150,15 +150,21 @@ public:
         static const QStringList blocked = {
             "doubleclick.net", "googlesyndication.com", "googleadservices.com",
             "adservice.google.com", "pagead2.googlesyndication.com",
-            "ads.youtube.com", "youtubei.googleapis.com"
+            "securepubads.g.doubleclick.net", "ads.youtube.com",
+            "imasdk.googleapis.com"
         };
         for (const auto& domain : blocked) {
             if (host == domain || host.endsWith("." + domain)) {
-                // Keep YouTube's core API available; only block known ad hosts.
-                if (host == "youtubei.googleapis.com") return;
                 info.block(true);
                 return;
             }
+        }
+        // Filter known YouTube ad endpoints without blocking its player API.
+        const QString path = info.requestUrl().path().toLower();
+        if ((host == "youtube.com" || host.endsWith(".youtube.com")) &&
+            (path.startsWith("/pagead/") || path.startsWith("/api/stats/ads") ||
+             path.startsWith("/ptracking"))) {
+            info.block(true);
         }
     }
 };
