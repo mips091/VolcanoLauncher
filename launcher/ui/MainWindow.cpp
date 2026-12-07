@@ -66,6 +66,7 @@
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QScrollArea>
+#include <QScroller>
 #include <QLineEdit>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -964,6 +965,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setMinimumHeight(38);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
+            new VolcanoHoverAnimator(button);
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
@@ -1035,6 +1037,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setMinimumHeight(76);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
+            new VolcanoHoverAnimator(card);
             if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
             featuredRow->addWidget(card);
         };
@@ -1055,52 +1058,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setObjectName(QStringLiteral("volcanoGlassInstanceView"));
         view->setMinimumWidth(0);
         view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        QScroller::grabGesture(view->viewport(), QScroller::TouchGesture);
+        QScroller::grabGesture(view->viewport(), QScroller::LeftMouseButtonGesture);
         centerLayout->addWidget(view, 1);
         contentRow->addWidget(center, 1);
 
-        auto* tools = new QFrame(shell);
-        tools->setObjectName(QStringLiteral("volcanoGlassTools"));
-        tools->setFixedWidth(190);
-        auto* toolsLayout = new QVBoxLayout(tools);
-        toolsLayout->setContentsMargins(14, 24, 14, 18);
-        toolsLayout->setSpacing(8);
-        auto* toolsTitle = new QLabel(tr("QUICK ACTIONS"), tools);
-        toolsTitle->setObjectName(QStringLiteral("volcanoGlassSectionTitle"));
-        toolsLayout->addWidget(toolsTitle);
-        auto addTool = [tools, toolsLayout](QAction* action) {
-            auto* button = new QToolButton(tools);
-            button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            button->setMinimumHeight(37);
-            button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-            button->setCursor(Qt::PointingHandCursor);
-            button->setObjectName(QStringLiteral("volcanoGlassAction"));
-            toolsLayout->addWidget(button);
-        };
-        addTool(ui->actionLaunchInstance);
-        addTool(ui->actionKillInstance);
-        auto* actionDivider = new QFrame(tools);
-        actionDivider->setFrameShape(QFrame::HLine);
-        actionDivider->setObjectName(QStringLiteral("volcanoGlassDivider"));
-        toolsLayout->addWidget(actionDivider);
-        addTool(ui->actionEditInstance);
-        addTool(ui->actionChangeInstGroup);
-        addTool(ui->actionViewSelectedInstFolder);
-        addTool(ui->actionExportInstance);
-        addTool(ui->actionCopyInstance);
-        addTool(ui->actionDeleteInstance);
-        addTool(ui->actionCreateInstanceShortcut);
-        toolsLayout->addStretch(1);
-        if (wallpaperActionRef) {
-            auto* wallpaperButton = new QToolButton(tools);
-            wallpaperButton->setDefaultAction(wallpaperActionRef);
-            wallpaperButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            wallpaperButton->setMinimumHeight(37);
-            wallpaperButton->setObjectName(QStringLiteral("volcanoGlassAction"));
-            toolsLayout->addWidget(wallpaperButton);
-        }
-        contentRow->addWidget(tools);
-
+        // Right-side quick actions dock removed; instance actions remain available
+        // through the selected instance context menu and keyboard shortcuts.
         // Bottom-right glass player/action dock removed for a cleaner layout.
 
         ui->horizontalLayout->setContentsMargins(18, 16, 18, 14);
