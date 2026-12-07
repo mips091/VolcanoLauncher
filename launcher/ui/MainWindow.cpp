@@ -602,12 +602,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // track the selection -- update the instance toolbar
     connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, &MainWindow::instanceChanged);
-    view->setGraphicsEffect(new VolcanoWobbleEffect(view));
-    connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, [this] {
-        if (auto* effect = dynamic_cast<VolcanoWobbleEffect*>(view->graphicsEffect()))
-            effect->wobble();
-    });
-
+    // Avoid applying a QGraphicsEffect to the virtualized instance view:
+    // some Qt platform styles crash while rendering its viewport. Individual
+    // toolbar buttons keep their hover wobble effect.
+    
     // track icon changes and update the toolbar!
     connect(APPLICATION->icons(), &IconList::iconUpdated, this, &MainWindow::iconUpdated);
 
