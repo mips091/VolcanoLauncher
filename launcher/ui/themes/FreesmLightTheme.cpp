@@ -83,7 +83,7 @@ bool FreesmLightTheme::hasStyleSheet()
 
 QString FreesmLightTheme::appStyleSheet()
 {
-    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qradialgradient(cx:0.82,cy:0.12,radius:1.15,fx:0.82,fy:0.12,stop:0 rgba(255,183,151,235),stop:0.36 rgba(246,226,220,245),stop:0.78 #edf0f4,stop:1 #e4e9ef)}
+    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qradialgradient(cx:0.78,cy:0.08,radius:1.25,fx:0.78,fy:0.08,stop:0 #ffd0c0,stop:0.25 #e9a49b,stop:0.58 #e9d5d2,stop:1 #edf0f4)}\nQWidget#centralWidget{background:qradialgradient(cx:0.78,cy:0.08,radius:1.25,fx:0.78,fy:0.08,stop:0 #e98b7d,stop:0.26 #bd6563,stop:0.58 #63323d,stop:1 #26232d)}\nQWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
 QWidget{color:#263443;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
 QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,245),stop:0.5 rgba(255,255,255,175),stop:1 rgba(255,218,201,205));border:1px solid rgba(255,255,255,245);border-top:1px solid #fff;border-radius:20px;margin:12px 14px 8px}
 QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:#263443}
