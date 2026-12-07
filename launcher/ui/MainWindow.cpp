@@ -46,6 +46,10 @@
 #include "ui_MainWindow.h"
 
 #include <QDir>
+#include <QEvent>
+#include <QGraphicsEffect>
+#include <QPainter>
+#include <QVariantAnimation>
 #include <QFileInfo>
 #include <QUrl>
 #include <QUrlQuery>
@@ -345,6 +349,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto brandMark = new QLabel(brandHeader);
         brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
         brandMark->setPixmap(APPLICATION->logo().pixmap(46, 46));
+        brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
         brandLayout->addWidget(brandMark);
 
         auto brandCopy = new QVBoxLayout();
