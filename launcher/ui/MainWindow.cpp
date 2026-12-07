@@ -615,21 +615,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // Volcano identity header above the instance library.
         auto brandHeader = new QFrame(ui->centralWidget);
         brandHeader->setObjectName(QStringLiteral("volcanoHero"));
-        brandHeader->setMinimumHeight(78);
-        brandHeader->setMaximumHeight(86);
+        brandHeader->setMinimumHeight(54);
+        brandHeader->setMaximumHeight(60);
 
         auto brandLayout = new QHBoxLayout(brandHeader);
-        brandLayout->setContentsMargins(20, 12, 20, 12);
-        brandLayout->setSpacing(14);
+        brandLayout->setContentsMargins(12, 6, 12, 6);
+        brandLayout->setSpacing(9);
 
         auto brandMark = new QLabel(brandHeader);
         brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
-        brandMark->setPixmap(APPLICATION->logo().pixmap(46, 46));
+        brandMark->setPixmap(APPLICATION->logo().pixmap(34, 34));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
         // Give toolbar controls the same short spring-like hover motion.
         for (auto* button : findChildren<QAbstractButton*>()) {
+            if (button->graphicsEffect()) button->setGraphicsEffect(nullptr);
             button->setGraphicsEffect(new VolcanoWobbleEffect(button));
         }
+        // Re-apply after Qt has materialized toolbar tool buttons and their hover regions.
+        QTimer::singleShot(0, this, [this] {
+            const auto buttons = findChildren<QAbstractButton*>();
+            for (auto* button : buttons) {
+                if (!button->graphicsEffect()) button->setGraphicsEffect(new VolcanoWobbleEffect(button));
+            }
+        });
         brandLayout->addWidget(brandMark);
 
         auto brandCopy = new QVBoxLayout();
@@ -638,6 +646,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto brandTitle = new QLabel(tr("VOLCANO LAUNCHER"), brandHeader);
         brandTitle->setObjectName(QStringLiteral("volcanoBrandTitle"));
+        brandTitle->setStyleSheet("font-size:12pt;");
         auto brandSubtitle = new QLabel(tr("Your Minecraft worlds. One place to launch."), brandHeader);
         brandSubtitle->setObjectName(QStringLiteral("volcanoBrandSubtitle"));
         brandCopy->addWidget(brandTitle);
@@ -647,8 +656,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto brandTag = new QLabel(tr("MINECRAFT  /  JAVA EDITION"), brandHeader);
         brandTag->setObjectName(QStringLiteral("volcanoBrandTag"));
+        brandTag->setStyleSheet("padding:5px 9px;font-size:7pt;");
         brandLayout->addWidget(brandTag);
 
+        ui->horizontalLayout->setContentsMargins(8, 5, 8, 5);
+        ui->horizontalLayout->setSpacing(6);
         ui->horizontalLayout->addWidget(brandHeader);
         ui->horizontalLayout->addWidget(view, 1);
     }
