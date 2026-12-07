@@ -733,7 +733,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             profile->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
             profile->setPersistentCookiesPolicy(QWebEngineProfile::AllowPersistentCookies);
             auto adFilter = new VolcanoAdFilter(profile);
-            profile->setRequestInterceptor(adFilter);
+            profile->setUrlRequestInterceptor(adFilter);
             auto makeWebPage = [profile](QWidget* host, QVBoxLayout* box, const QUrl& url) {
                 auto view = new QWebEngineView(host);
                 view->setPage(new QWebEnginePage(profile, view));
