@@ -78,6 +78,16 @@
 #include <QToolButton>
 #include <QWidget>
 #include <QWidgetAction>
+#include <QDialog>
+#include <QListWidget>
+#include <QPushButton>
+#include <QSlider>
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QPixmap>
 #include <memory>
 
 #include <BaseInstance.h>
@@ -161,12 +171,18 @@ public:
         });
     }
 
+public:
+    void wobble()
+    {
+        m_animation.stop();
+        m_animation.start();
+    }
+
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override
     {
         if (event->type() == QEvent::Enter) {
-            m_animation.stop();
-            m_animation.start();
+            wobble();
         } else if (event->type() == QEvent::Leave) {
             m_animation.stop();
             m_angle = 0.0;
@@ -339,6 +355,122 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(secretEventFilter, &KonamiCode::triggered, this, &MainWindow::konamiTriggered);
     }
 
+    // Volcano skin preview and local music player.
+    {
+        auto skinAction = new QAction(QIcon::fromTheme("user-identity"), tr("Skin"), this);
+        skinAction->setToolTip(tr("View the active Minecraft account skin"));
+        ui->mainToolBar->addAction(skinAction);
+        connect(skinAction, &QAction::triggered, this, [this] {
+            auto account = APPLICATION->accounts()->defaultAccount();
+            QDialog dialog(this);
+            dialog.setWindowTitle(tr("Minecraft Skin"));
+            dialog.setMinimumSize(390, 470);
+            auto layout = new QVBoxLayout(&dialog);
+            auto title = new QLabel(account ? account->displayName() : tr("No account selected"), &dialog);
+            title->setAlignment(Qt::AlignCenter);
+            layout->addWidget(title);
+            auto preview = new QLabel(&dialog);
+            preview->setAlignment(Qt::AlignCenter);
+            preview->setMinimumSize(300, 360);
+            preview->setText(account && account->hasProfile() ? tr("Loading skin preview…") : tr("Sign in to a Minecraft account to view its skin."));
+            layout->addWidget(preview, 1);
+            if (account && account->hasProfile()) {
+                auto network = new QNetworkAccessManager(&dialog);
+                const QString uuid = account->profileId();
+                const QUrl url(QString("https://crafatar.com/renders/body/%1?overlay").arg(uuid));
+                auto reply = network->get(QNetworkRequest(url));
+                connect(reply, &QNetworkReply::finished, &dialog, [reply, preview] {
+                    QPixmap image;
+                    if (image.loadFromData(reply->readAll())) {
+                        preview->setPixmap(image.scaled(300, 390, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+                    } else {
+                        preview->setText(QObject::tr("Skin preview is unavailable. Check your connection."));
+                    }
+                    reply->deleteLater();
+                });
+            }
+            auto close = new QPushButton(tr("Close"), &dialog);
+            layout->addWidget(close);
+            connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
+            dialog.exec();
+        });
+
+        auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
+        musicAction->setToolTip(tr("Open Volcano local music player"));
+        ui->mainToolBar->addAction(musicAction);
+        connect(musicAction, &QAction::triggered, this, [this] {
+            auto dialog = new QDialog(this);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setWindowTitle(tr("Volcano Music Player"));
+            dialog->setMinimumSize(460, 380);
+            auto layout = new QVBoxLayout(dialog);
+            auto tracks = new QListWidget(dialog);
+            layout->addWidget(tracks, 1);
+            auto controls = new QHBoxLayout();
+            auto add = new QPushButton(tr("Add songs"), dialog);
+            auto previous = new QPushButton(tr("Previous"), dialog);
+            auto play = new QPushButton(tr("Play"), dialog);
+            auto next = new QPushButton(tr("Next"), dialog);
+            controls->addWidget(add);
+            controls->addWidget(previous);
+            controls->addWidget(play);
+            controls->addWidget(next);
+            layout->addLayout(controls);
+            auto volumeLabel = new QLabel(tr("Volume"), dialog);
+            auto volume = new QSlider(Qt::Horizontal, dialog);
+            volume->setRange(0, 100);
+            volume->setValue(70);
+            layout->addWidget(volumeLabel);
+            layout->addWidget(volume);
+            auto player = new QMediaPlayer(dialog);
+            auto audio = new QAudioOutput(dialog);
+            player->setAudioOutput(audio);
+            audio->setVolume(0.70);
+            auto playIndex = [tracks, player, play](int index) {
+                if (index < 0 || index >= tracks->count()) return;
+                tracks->setCurrentRow(index);
+                player->setSource(QUrl::fromLocalFile(tracks->item(index)->data(Qt::UserRole).toString()));
+                player->play();
+                play->setText(QObject::tr("Pause"));
+            };
+            connect(add, &QPushButton::clicked, dialog, [tracks, playIndex, dialog] {
+                const auto files = QFileDialog::getOpenFileNames(dialog, QObject::tr("Add music files"), QDir::homePath(),
+                    QObject::tr("Audio files (*.mp3 *.ogg *.wav *.flac *.m4a *.opus);;All files (*)"));
+                for (const auto& file : files) {
+                    auto item = new QListWidgetItem(QFileInfo(file).fileName(), tracks);
+                    item->setData(Qt::UserRole, file);
+                }
+                if (tracks->count() == files.size() && !files.isEmpty()) playIndex(0);
+            });
+            connect(play, &QPushButton::clicked, dialog, [player, play, tracks, playIndex] {
+                if (player->playbackState() == QMediaPlayer::PlayingState) {
+                    player->pause();
+                    play->setText(QObject::tr("Play"));
+                } else if (player->playbackState() == QMediaPlayer::PausedState) {
+                    player->play();
+                    play->setText(QObject::tr("Pause"));
+                } else if (tracks->count() > 0) {
+                    playIndex(qMax(0, tracks->currentRow()));
+                }
+            });
+            connect(previous, &QPushButton::clicked, dialog, [tracks, playIndex] {
+                if (tracks->count() > 0) playIndex((tracks->currentRow() - 1 + tracks->count()) % tracks->count());
+            });
+            connect(next, &QPushButton::clicked, dialog, [tracks, playIndex] {
+                if (tracks->count() > 0) playIndex((tracks->currentRow() + 1) % tracks->count());
+            });
+            connect(tracks, &QListWidget::itemDoubleClicked, dialog, [tracks, playIndex](QListWidgetItem* item) {
+                playIndex(tracks->row(item));
+            });
+            connect(player, &QMediaPlayer::mediaStatusChanged, dialog, [tracks, playIndex](QMediaPlayer::MediaStatus status) {
+                if (status == QMediaPlayer::EndOfMedia && tracks->count() > 0)
+                    playIndex((tracks->currentRow() + 1) % tracks->count());
+            });
+            connect(volume, &QSlider::valueChanged, dialog, [audio](int value) { audio->setVolume(value / 100.0); });
+            dialog->show();
+        });
+    }
+
     // Add the news label to the news toolbar.
     {
         m_newsChecker.reset(new NewsChecker(APPLICATION->network(), BuildConfig.NEWS_RSS_URL));
@@ -363,6 +495,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto delegate = new ListViewDelegate(this);
         view->setItemDelegate(delegate);
         view->setFrameShape(QFrame::NoFrame);
+        view->setStyleSheet(QStringLiteral("background: transparent; border: 0;"));
         // do not show ugly blue border on the mac
         view->setAttribute(Qt::WA_MacShowFocusRect, false);
         connect(delegate, &ListViewDelegate::textChanged, this, [this](QString before, QString after) {
@@ -440,7 +573,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     {
         // set the cat action priority here so you can still see the action in qt designer
         ui->actionCAT->setPriority(QAction::LowPriority);
-        bool cat_enable = APPLICATION->settings()->get("TheCat").toBool();
+        // Start with the minimal Volcano crimson wallpaper; cat packs remain optional.
+        const bool cat_enable = false;
+        APPLICATION->settings()->set("TheCat", false);
         ui->actionCAT->setChecked(cat_enable);
         connect(ui->actionCAT, &QAction::toggled, this, &MainWindow::onCatToggled);
         connect(APPLICATION, &Application::currentCatChanged, this, &MainWindow::onCatChanged);
@@ -467,6 +602,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // track the selection -- update the instance toolbar
     connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, &MainWindow::instanceChanged);
+    view->setGraphicsEffect(new VolcanoWobbleEffect(view));
+    connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, [this] {
+        if (auto* effect = dynamic_cast<VolcanoWobbleEffect*>(view->graphicsEffect()))
+            effect->wobble();
+    });
 
     // track icon changes and update the toolbar!
     connect(APPLICATION->icons(), &IconList::iconUpdated, this, &MainWindow::iconUpdated);
