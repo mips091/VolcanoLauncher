@@ -83,7 +83,8 @@ bool FreesmTheme::hasStyleSheet()
 
 QString FreesmTheme::appStyleSheet()
 {
-    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qradialgradient(cx:0.82,cy:0.12,radius:1.15,fx:0.82,fy:0.12,stop:0 rgba(119,35,24,235),stop:0.34 rgba(43,25,29,245),stop:0.72 #151923,stop:1 #0b1018)}\nQWidget#centralWidget{background:qradialgradient(cx:0.78,cy:0.08,radius:1.25,fx:0.78,fy:0.08,stop:0 #7d201b,stop:0.24 #4a171c,stop:0.58 #24151d,stop:1 #10131b)}\nQWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
+    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qradialgradient(cx:0.82,cy:0.12,radius:1.15,fx:0.82,fy:0.12,stop:0 rgba(119,35,24,235),stop:0.34 rgba(43,25,29,245),stop:0.72 #151923,stop:1 #0b1018)}\nQWidget#centralWidget{background:qradialgradient(cx:0.78,cy:0.08,radius:1.25,fx:0.78,fy:0.08,stop:0 #7d201b,stop:0.24 #4a171c,stop:0.58 #24151d,stop:1 #10131b)}
+QWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
 QWidget{color:#eaf0f7;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
 QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,34),stop:0.22 rgba(67,79,96,125),stop:0.58 rgba(35,42,55,145),stop:1 rgba(113,43,31,115));border:1px solid rgba(255,255,255,78);border-top:1px solid rgba(255,255,255,125);border-radius:20px;margin:12px 14px 8px}
 QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:#fff4ec}
