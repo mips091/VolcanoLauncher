@@ -62,6 +62,7 @@
 #include <QApplication>
 #include <QButtonGroup>
 #include <QFileDialog>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QScrollArea>
@@ -1022,7 +1023,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                                                    const QString& icon, QAction* action) {
             auto card = new QToolButton(dashboard);
             card->setObjectName(QStringLiteral("volcanoQuickCard"));
-            card->setText(title + "\\n" + detail);
+            card->setText(title + "\n" + detail);
             card->setIcon(QIcon::fromTheme(icon));
             card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
             card->setMinimumHeight(52);
@@ -1046,6 +1047,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->instanceToolBar->setMaximumWidth(166);
         ui->instanceToolBar->setStyleSheet("QToolButton{padding:5px 7px;min-height:27px;}");
         ui->statusBar->setMinimumHeight(25);
+        if (musicActionRef) {
+            auto musicQuick = new QToolButton(ui->statusBar);
+            musicQuick->setDefaultAction(musicActionRef);
+            musicQuick->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            musicQuick->setObjectName(QStringLiteral("volcanoStatusMusic"));
+            ui->statusBar->addPermanentWidget(musicQuick, 0);
+        }
     }
     // The cat background
     {
