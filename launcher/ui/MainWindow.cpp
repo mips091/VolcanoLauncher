@@ -1239,6 +1239,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
 
+    // The Volcano glass shell replaces the legacy Prism/Freesm toolbars.
+    // Detach them after all settings/state restoration so they cannot reappear.
+    removeToolBar(ui->mainToolBar);
+    removeToolBar(ui->instanceToolBar);
+    removeToolBar(ui->newsToolBar);
+    ui->mainToolBar->hide();
+    ui->instanceToolBar->hide();
+    ui->newsToolBar->hide();
+    ui->menuBar->hide();
+
     // removing this looks stupid
     view->setFocus();
 
