@@ -97,6 +97,7 @@
 #include <QWebEngineProfile>
 #include <QWebEngineUrlRequestInterceptor>
 #include <QStandardPaths>
+#include <QCursor>
 #include <QFile>
 #include <QDir>
 #include <QHttpMultiPart>
@@ -419,8 +420,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             root->addWidget(heading);
             auto accountLabel = new QLabel(tr("Browse skins, import PNG files, and keep a local skin library. Microsoft upload is optional."), dialog);
             root->addWidget(accountLabel);
-            auto localSkinButton = new QPushButton(tr("Import local skin PNG…"), dialog);
-            root->addWidget(localSkinButton);
+            auto skinButtons = new QHBoxLayout();
+            auto localSkinButton = new QPushButton(tr("Import local PNG"), dialog);
+            auto openSkinFolder = new QPushButton(tr("Local skin folder"), dialog);
+            skinButtons->addWidget(localSkinButton);
+            skinButtons->addWidget(openSkinFolder);
+            root->addLayout(skinButtons);
+            QObject::connect(openSkinFolder, &QPushButton::clicked, dialog, [dialog] {
+                const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/skins";
+                QDir().mkpath(directory);
+                QDesktopServices::openUrl(QUrl::fromLocalFile(directory));
+            });
             QObject::connect(localSkinButton, &QPushButton::clicked, dialog, [dialog, accountLabel] {
                 const QString file = QFileDialog::getOpenFileName(dialog, QObject::tr("Import Minecraft skin"), QDir::homePath(),
                     QObject::tr("Minecraft skin (*.png)"));
@@ -724,7 +734,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                             const QString text = youtubeAddress->text().trimmed();
                             if (text.isEmpty()) return;
                             QUrl url(text);
-                            if (!url.isValid() || url.scheme().isEmpty()) {
+                            if (url.scheme().isEmpty() && text.contains('.')) {
+                                url = QUrl("https://" + text);
+                            } else if (!url.isValid() || url.scheme().isEmpty()) {
                                 QUrlQuery query;
                                 query.addQueryItem("search_query", text);
                                 url = QUrl("https://www.youtube.com/results");
@@ -873,16 +885,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // Volcano identity header above the instance library.
         auto brandHeader = new QFrame(ui->centralWidget);
         brandHeader->setObjectName(QStringLiteral("volcanoHero"));
-        brandHeader->setMinimumHeight(54);
-        brandHeader->setMaximumHeight(60);
+        brandHeader->setMinimumHeight(44);
+        brandHeader->setMaximumHeight(48);
 
         auto brandLayout = new QHBoxLayout(brandHeader);
-        brandLayout->setContentsMargins(12, 6, 12, 6);
-        brandLayout->setSpacing(9);
+        brandLayout->setContentsMargins(9, 4, 9, 4);
+        brandLayout->setSpacing(7);
 
         auto brandMark = new QLabel(brandHeader);
         brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
-        brandMark->setPixmap(APPLICATION->logo().pixmap(34, 34));
+        brandMark->setPixmap(APPLICATION->logo().pixmap(28, 28));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
         // Keep the animated effect on the brand mark only. Applying a graphics
         // effect to every toolbar button forces extra off-screen painting.
@@ -910,8 +922,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         ui->horizontalLayout->setContentsMargins(6, 4, 6, 4);
         ui->horizontalLayout->setSpacing(4);
-        ui->mainToolBar->setIconSize(QSize(15, 15));
-        ui->instanceToolBar->setIconSize(QSize(14, 14));
+        ui->mainToolBar->setIconSize(QSize(14, 14));
+        ui->mainToolBar->setContentsMargins(3, 2, 3, 2);
+        ui->mainToolBar->setStyleSheet("QToolButton{padding:3px 5px;min-height:24px;}");
+        ui->instanceToolBar->setIconSize(QSize(13, 13));
+        ui->instanceToolBar->setMinimumWidth(138);
+        ui->instanceToolBar->setMaximumWidth(154);
         ui->instanceToolBar->setStyleSheet("QToolButton{padding:3px 5px;}");
         ui->statusBar->setMinimumHeight(26);
         ui->horizontalLayout->addWidget(brandHeader);
