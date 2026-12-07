@@ -143,7 +143,28 @@ QToolButton#volcanoQuickCard:pressed{background:rgba(239,58,105,85)}
 QPushButton#volcanoPrimaryButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff829f,stop:1 #d92d59);border:1px solid rgba(255,205,218,170);border-radius:10px;padding:7px 13px;color:#2b0d1b;font-weight:800}
 QPushButton#volcanoPrimaryButton:hover{background:#ff9db4}
 QWidget#volcanoInstanceLibrary{background:rgba(18,9,20,92);border:1px solid rgba(255,255,255,38);border-radius:13px}
-QToolTip{background:rgba(35,17,29,248);color:#fff4f6;border:1px solid rgba(255,255,255,75);padding:6px;border-radius:8px})VOLCANO");
+QToolTip{background:rgba(35,17,29,248);color:#fff4f6;border:1px solid rgba(255,255,255,75);padding:6px;border-radius:8px}
+QToolBar#volcanoTopBar{background:rgba(18,10,19,218);border:0;border-bottom:1px solid rgba(255,255,255,48);spacing:7px;padding:6px 12px}
+QToolBar#volcanoTopBar QToolButton{background:rgba(255,255,255,15);border:1px solid rgba(255,255,255,38);border-radius:10px;padding:6px 10px;min-height:25px;color:#f9edf2}
+QToolBar#volcanoTopBar QToolButton:hover{background:rgba(255,255,255,40);border-color:rgba(255,154,180,135)}
+QWidget#volcanoBrand{background:transparent}
+QLabel#volcanoBrandName{font-size:13pt;font-weight:900;letter-spacing:1.4px;color:#fff4f7}
+QLabel#volcanoBrandTagline{font-size:7pt;font-weight:800;letter-spacing:1.5px;color:#ff8da8;padding-top:5px}
+QToolBar#instanceToolBar{background:rgba(17,9,18,225);border:0;border-top:1px solid rgba(255,255,255,45);spacing:6px;padding:6px 12px}
+QToolBar#instanceToolBar QToolButton{background:rgba(255,255,255,14);border:1px solid rgba(255,255,255,38);border-radius:9px;padding:5px 10px;min-height:26px;color:#f6eaf0}
+QToolBar#instanceToolBar QToolButton:hover{background:rgba(255,255,255,40);border-color:rgba(255,145,170,140)}
+QFrame#volcanoDashboard{background:rgba(25,10,23,160);border:1px solid rgba(255,255,255,70);border-top:1px solid rgba(255,255,255,125);border-radius:22px}
+QLabel#volcanoEyebrow{font-size:7pt;font-weight:900;letter-spacing:2px;color:#ff91aa}
+QLabel#volcanoDashboardTitle{font-size:23pt;font-weight:900;letter-spacing:-.7px;color:#fff7fa}
+QLabel#volcanoDashboardSubtitle{font-size:9pt;color:#d7b9c7}
+QLabel#volcanoSectionTitle{font-size:8pt;font-weight:900;letter-spacing:1.5px;color:#ffc0cf}
+QLabel#volcanoSectionHint{font-size:8pt;color:#c6a5b5}
+QToolButton#volcanoQuickCard{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,48),stop:1 rgba(255,255,255,13));border:1px solid rgba(255,255,255,68);border-top:1px solid rgba(255,255,255,130);border-radius:14px;padding:10px 15px;text-align:left;color:#fff4f7;font-size:9pt;font-weight:800}
+QToolButton#volcanoQuickCard:hover{background:rgba(255,255,255,62);border-color:rgba(255,170,190,175)}
+QPushButton#volcanoPrimaryButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff91aa,stop:1 #d82b56);border:1px solid rgba(255,220,230,190);border-radius:12px;padding:8px 16px;color:#2b0b17;font-size:9pt;font-weight:900}
+QWidget#volcanoInstanceLibrary{background:rgba(12,7,14,65);border:1px solid rgba(255,255,255,35);border-radius:15px}
+QStatusBar{background:rgba(17,9,18,225);border-top:1px solid rgba(255,255,255,38)}
+)VOLCANO");
 }
 QString FreesmTheme::tooltip()
 {
