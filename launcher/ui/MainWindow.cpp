@@ -943,6 +943,136 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* shell = new QFrame(ui->centralWidget);
         shell->setObjectName(QStringLiteral("volcanoGlassShell"));
         shell->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        // iOS 27-inspired Liquid Glass: diffused tinted surfaces, darker glass
+        // edges and restrained specular highlights. Qt stylesheets cannot do
+        // true live refraction, so keep the material lightweight and readable.
+        shell->setStyleSheet(QStringLiteral(R"(
+            QFrame#volcanoGlassShell {
+                color: #fff7fb;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(43, 18, 43, 246),
+                    stop:0.48 rgba(27, 18, 39, 242),
+                    stop:1 rgba(17, 18, 34, 248));
+                border: 1px solid rgba(255, 255, 255, 74);
+                border-top: 1px solid rgba(255, 255, 255, 150);
+                border-radius: 26px;
+            }
+            QFrame#volcanoGlassSidebar {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(255, 255, 255, 28),
+                    stop:1 rgba(255, 255, 255, 12));
+                border: 1px solid rgba(255, 255, 255, 42);
+                border-top: 1px solid rgba(255, 255, 255, 100);
+                border-radius: 22px;
+            }
+            QLabel#volcanoGlassBrand {
+                color: #fffaff;
+                font-size: 21px;
+                font-weight: 900;
+                letter-spacing: 3px;
+                background: transparent;
+                border: none;
+            }
+            QLabel#volcanoGlassCaption, QLabel#volcanoGlassEyebrow,
+            QLabel#volcanoGlassSection, QLabel#volcanoGlassHint {
+                color: rgba(245, 226, 244, 174);
+                background: transparent;
+                border: none;
+            }
+            QLabel#volcanoGlassCaption {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+            }
+            QLabel#volcanoGlassTitle {
+                color: #fff8ff;
+                font-size: 27px;
+                font-weight: 800;
+                background: transparent;
+                border: none;
+            }
+            QLabel#volcanoGlassSectionTitle {
+                color: #fff8ff;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: 1.4px;
+                background: transparent;
+                border: none;
+            }
+            QFrame#volcanoGlassDivider {
+                color: rgba(255, 255, 255, 65);
+                background: rgba(255, 255, 255, 65);
+                max-height: 1px;
+                border: none;
+            }
+            QToolButton#volcanoGlassNavItem, QToolButton#volcanoGlassNavActive {
+                color: rgba(255, 247, 255, 220);
+                text-align: left;
+                padding: 9px 12px;
+                border: 1px solid transparent;
+                border-radius: 13px;
+                background: rgba(255, 255, 255, 13);
+            }
+            QToolButton#volcanoGlassNavItem:hover {
+                color: white;
+                background: rgba(255, 255, 255, 43);
+                border: 1px solid rgba(255, 255, 255, 105);
+            }
+            QToolButton#volcanoGlassNavActive {
+                color: white;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 255, 255, 76),
+                    stop:1 rgba(255, 255, 255, 30));
+                border: 1px solid rgba(255, 255, 255, 126);
+            }
+            QToolButton#volcanoGlassFeature {
+                color: #fffaff;
+                text-align: left;
+                padding: 13px 15px;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255, 255, 255, 49),
+                    stop:1 rgba(255, 255, 255, 19));
+                border: 1px solid rgba(255, 255, 255, 82);
+                border-top: 1px solid rgba(255, 255, 255, 145);
+                border-radius: 18px;
+            }
+            QToolButton#volcanoGlassFeature:hover {
+                background: rgba(255, 255, 255, 68);
+                border: 1px solid rgba(255, 255, 255, 160);
+            }
+            QPushButton#volcanoGlassPrimary {
+                color: white;
+                font-weight: 750;
+                padding: 8px 16px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #e45a85, stop:1 #9d4bd0);
+                border: 1px solid rgba(255, 255, 255, 125);
+                border-radius: 13px;
+            }
+            QPushButton#volcanoGlassPrimary:hover {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #f17ba0, stop:1 #b76be4);
+            }
+            QScrollBar:vertical {
+                width: 7px;
+                margin: 4px 2px;
+                background: transparent;
+            }
+            QScrollBar::handle:vertical {
+                min-height: 28px;
+                background: rgba(255, 255, 255, 92);
+                border-radius: 3px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background: rgba(255, 255, 255, 155);
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+            QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+                background: transparent;
+                border: none;
+                height: 0px;
+            }
+        )"));
         auto* shellLayout = new QVBoxLayout(shell);
         shellLayout->setContentsMargins(0, 0, 0, 0);
         shellLayout->setSpacing(0);
@@ -955,8 +1085,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         sidebar->setObjectName(QStringLiteral("volcanoGlassSidebar"));
         sidebar->setFixedWidth(208);
         auto* sideLayout = new QVBoxLayout(sidebar);
-        sideLayout->setContentsMargins(20, 22, 16, 18);
-        sideLayout->setSpacing(9);
+        // Extra top inset prevents the brand/nav area from colliding with
+        // window chrome or the first content row on compact desktop layouts.
+        sideLayout->setContentsMargins(22, 34, 16, 22);
+        sideLayout->setSpacing(11);
         auto* brand = new QLabel(QStringLiteral("VOLCANO"), sidebar);
         brand->setObjectName(QStringLiteral("volcanoGlassBrand"));
         auto* brandCaption = new QLabel(tr("MINECRAFT GAME HUB"), sidebar);
@@ -1012,7 +1144,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* center = new QWidget(shell);
         center->setObjectName(QStringLiteral("volcanoGlassCenter"));
         auto* centerLayout = new QVBoxLayout(center);
-        centerLayout->setContentsMargins(22, 22, 22, 16);
+        centerLayout->setContentsMargins(26, 30, 24, 22);
         centerLayout->setSpacing(14);
         auto* centerHeader = new QHBoxLayout();
         auto* headingBox = new QVBoxLayout();
@@ -1087,7 +1219,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // through the selected instance context menu and keyboard shortcuts.
         // Bottom-right glass player/action dock removed for a cleaner layout.
 
-        ui->horizontalLayout->setContentsMargins(18, 16, 18, 14);
+        ui->horizontalLayout->setContentsMargins(24, 26, 24, 22);
         ui->horizontalLayout->setSpacing(0);
         ui->horizontalLayout->addWidget(shell, 1);
         ui->statusBar->setMinimumHeight(22);
