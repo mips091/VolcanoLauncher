@@ -83,7 +83,13 @@ InstanceView::InstanceView(QWidget* parent) : QAbstractItemView(parent)
     setAutoScroll(true);
     connect(APPLICATION, &Application::currentSnowChanged, this, &InstanceView::onCurrentSnowChanged);
     setPaintSnow(APPLICATION->settings()->get("Snow").toBool());
-    setPaintCat(APPLICATION->settings()->get("TheCat").toBool());
+
+    // Volcano uses its own crimson wallpaper. Do not construct the legacy
+    // CatPainter during InstanceView construction: old profiles may still
+    // have TheCat=true, which loads a legacy :/backgrounds resource before
+    // MainWindow has a chance to apply the Volcano background preference.
+    APPLICATION->settings()->set("TheCat", false);
+    setPaintCat(false);
     connect(verticalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
     connect(horizontalScrollBar(), &QScrollBar::valueChanged, viewport(), QOverload<>::of(&QWidget::update));
 }
