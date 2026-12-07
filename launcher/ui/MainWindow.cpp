@@ -93,6 +93,12 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QWebEngineView>
+#include <QWebEnginePage>
+#include <QWebEngineProfile>
+#include <QWebEngineUrlRequestInterceptor>
+#include <QStandardPaths>
+#include <QFile>
+#include <QDir>
 #include <QHttpMultiPart>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -101,6 +107,30 @@
 #include <functional>
 #include <QPixmap>
 #include <memory>
+
+namespace {
+class VolcanoAdFilter final : public QWebEngineUrlRequestInterceptor {
+public:
+    using QWebEngineUrlRequestInterceptor::QWebEngineUrlRequestInterceptor;
+    void interceptRequest(QWebEngineUrlRequestInfo& info) override
+    {
+        const QString host = info.requestUrl().host().toLower();
+        static const QStringList blocked = {
+            "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+            "adservice.google.com", "pagead2.googlesyndication.com",
+            "ads.youtube.com", "youtubei.googleapis.com"
+        };
+        for (const auto& domain : blocked) {
+            if (host == domain || host.endsWith("." + domain)) {
+                // Keep YouTube's core API available; only block known ad hosts.
+                if (host == "youtubei.googleapis.com") return;
+                info.block(true);
+                return;
+            }
+        }
+    }
+};
+}
 
 #include <BaseInstance.h>
 #include <BuildConfig.h>
@@ -387,13 +417,33 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto heading = new QLabel(tr("SKIN STUDIO  /  BROWSE & APPLY"), dialog);
             heading->setStyleSheet("font-size:15px;font-weight:800;letter-spacing:1px;color:#ff9a9e;");
             root->addWidget(heading);
-            const bool canUploadSkin = account && account->hasProfile() &&
-                account->accountType() == AccountType::MSA && account->ownsMinecraft() &&
-                !account->accessToken().isEmpty();
-            auto accountLabel = new QLabel(canUploadSkin
-                ? tr("Microsoft account: %1 · Skin upload ready").arg(account->profileName())
-                : tr("Preview is available. Applying skins requires a signed-in Microsoft account that owns Minecraft."), dialog);
+            auto accountLabel = new QLabel(tr("Browse skins, import PNG files, and keep a local skin library. Microsoft upload is optional."), dialog);
             root->addWidget(accountLabel);
+            auto localSkinButton = new QPushButton(tr("Import local skin PNG…"), dialog);
+            root->addWidget(localSkinButton);
+            QObject::connect(localSkinButton, &QPushButton::clicked, dialog, [dialog, accountLabel] {
+                const QString file = QFileDialog::getOpenFileName(dialog, QObject::tr("Import Minecraft skin"), QDir::homePath(),
+                    QObject::tr("Minecraft skin (*.png)"));
+                if (file.isEmpty()) return;
+                QPixmap texture(file);
+                if (texture.isNull() || !((texture.width() == 64 && (texture.height() == 64 || texture.height() == 32)) ||
+                                          (texture.width() == 128 && texture.height() == 128))) {
+                    QMessageBox::warning(dialog, QObject::tr("Invalid skin"),
+                        QObject::tr("Choose a valid 64×64, 64×32, or 128×128 PNG skin texture."));
+                    return;
+                }
+                const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/skins";
+                QDir().mkpath(directory);
+                const QString target = directory + "/" + QFileInfo(file).completeBaseName() + ".png";
+                if (!QFile::copy(file, target) && QFileInfo(file).absoluteFilePath() != QFileInfo(target).absoluteFilePath()) {
+                    QFile::remove(target);
+                    if (!QFile::copy(file, target)) {
+                        QMessageBox::warning(dialog, QObject::tr("Import failed"), QObject::tr("Could not copy skin into the local skin library."));
+                        return;
+                    }
+                }
+                accountLabel->setText(QObject::tr("Saved locally: %1. Offline game use requires a client-side skin loader mod; vanilla offline mode cannot upload a profile skin.").arg(QFileInfo(target).fileName()));
+            });
             auto currentSkin = new QLabel(dialog);
             currentSkin->setAlignment(Qt::AlignCenter);
             currentSkin->setMinimumHeight(112);
@@ -499,10 +549,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                             });
                             QObject::connect(card, &QToolButton::clicked, dialog,
                                 [network, dialog, account, png, variant, name] {
-                                    if (!account || !account->hasProfile() || account->accountType() != AccountType::MSA ||
+                                    if (!account || account->accountType() != AccountType::MSA ||
                                         !account->ownsMinecraft() || account->accessToken().isEmpty()) {
-                                        QMessageBox::information(dialog, QObject::tr("Microsoft account required"),
-                                            QObject::tr("Skin uploads require an online Microsoft account that owns Minecraft. The selected account is offline or does not have a valid Minecraft session. Add or switch to your Microsoft account, refresh its login, then apply the skin again."));
+                                        auto download = network->get(QNetworkRequest(QUrl(png)));
+                                        QObject::connect(download, &QNetworkReply::finished, dialog,
+                                            [download, dialog, name] {
+                                                const QByteArray bytes = download->readAll();
+                                                if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
+                                                    QMessageBox::warning(dialog, QObject::tr("Skin unavailable"), QObject::tr("Could not download this skin."));
+                                                    download->deleteLater();
+                                                    return;
+                                                }
+                                                const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/skins";
+                                                QDir().mkpath(directory);
+                                                const QString target = directory + "/" + name;
+                                                QFile output(target);
+                                                if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size()) {
+                                                    QMessageBox::warning(dialog, QObject::tr("Save failed"), QObject::tr("Could not save this skin locally."));
+                                                } else {
+                                                    QMessageBox::information(dialog, QObject::tr("Saved to local library"),
+                                                        QObject::tr("%1 was saved locally. To display it in an offline Minecraft session, install a client-side skin loader mod.").arg(name));
+                                                }
+                                                download->deleteLater();
+                                            });
                                         return;
                                     }
                                     auto download = network->get(QNetworkRequest(QUrl(png)));
@@ -568,35 +637,71 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             layout->setContentsMargins(10, 10, 10, 10);
             layout->setSpacing(8);
             auto tabs = new QTabWidget(dialog);
+            auto profile = new QWebEngineProfile(dialog);
+            profile->setHttpCacheType(QWebEngineProfile::MemoryHttpCache);
+            profile->setPersistentCookiesPolicy(QWebEngineProfile::NoPersistentCookies);
+            auto adFilter = new VolcanoAdFilter(profile);
+            profile->setRequestInterceptor(adFilter);
+            auto makeWebPage = [profile](QWidget* host, QVBoxLayout* box, const QUrl& url) {
+                auto view = new QWebEngineView(host);
+                view->setPage(new QWebEnginePage(profile, view));
+                view->setUrl(url);
+                box->addWidget(view);
+                return view;
+            };
             auto spotifyPage = new QWidget(tabs);
             auto spotifyLayout = new QVBoxLayout(spotifyPage);
             spotifyLayout->setContentsMargins(0, 0, 0, 0);
             tabs->addTab(spotifyPage, tr("Spotify"));
+            auto youtubeMusicPage = new QWidget(tabs);
+            auto youtubeMusicLayout = new QVBoxLayout(youtubeMusicPage);
+            youtubeMusicLayout->setContentsMargins(0, 0, 0, 0);
+            tabs->addTab(youtubeMusicPage, tr("YT Music"));
             auto youtubePage = new QWidget(tabs);
             auto youtubeLayout = new QVBoxLayout(youtubePage);
             youtubeLayout->setContentsMargins(0, 0, 0, 0);
-            tabs->addTab(youtubePage, tr("YouTube Music"));
-            // Create each embedded browser only when its tab is first opened.
-            // This avoids starting two Chromium renderers when the music panel opens.
-            auto loadMusicTab = [spotifyPage, spotifyLayout, youtubePage, youtubeLayout](int index) {
-                if (index == 0 && !spotifyPage->property("webLoaded").toBool()) {
-                    auto view = new QWebEngineView(spotifyPage);
-                    view->setUrl(QUrl("https://open.spotify.com/"));
-                    spotifyLayout->addWidget(view);
-                    spotifyPage->setProperty("webLoaded", true);
-                } else if (index == 1 && !youtubePage->property("webLoaded").toBool()) {
-                    auto view = new QWebEngineView(youtubePage);
-                    view->setUrl(QUrl("https://music.youtube.com/"));
-                    youtubeLayout->addWidget(view);
-                    youtubePage->setProperty("webLoaded", true);
-                }
-            };
-            connect(tabs, &QTabWidget::currentChanged, dialog, loadMusicTab);
-            loadMusicTab(0);
-
+            auto youtubeBar = new QHBoxLayout();
+            auto youtubeAddress = new QLineEdit(youtubePage);
+            youtubeAddress->setPlaceholderText(tr("Search YouTube tutorials or paste a video URL…"));
+            auto youtubeGo = new QPushButton(tr("Go"), youtubePage);
+            youtubeBar->addWidget(youtubeAddress, 1);
+            youtubeBar->addWidget(youtubeGo);
+            youtubeLayout->addLayout(youtubeBar);
+            tabs->addTab(youtubePage, tr("YouTube"));
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
             localLayout->setContentsMargins(8, 8, 8, 8);
+            // Browsers are created on demand to keep idle memory use low.
+            connect(tabs, &QTabWidget::currentChanged, dialog,
+                [=](int index) {
+                    if (index == 0 && !spotifyPage->property("webLoaded").toBool()) {
+                        makeWebPage(spotifyPage, spotifyLayout, QUrl("https://open.spotify.com/"));
+                        spotifyPage->setProperty("webLoaded", true);
+                    } else if (index == 1 && !youtubeMusicPage->property("webLoaded").toBool()) {
+                        makeWebPage(youtubeMusicPage, youtubeMusicLayout, QUrl("https://music.youtube.com/"));
+                        youtubeMusicPage->setProperty("webLoaded", true);
+                    } else if (index == 2 && !youtubePage->property("webLoaded").toBool()) {
+                        auto view = makeWebPage(youtubePage, youtubeLayout, QUrl("https://www.youtube.com/"));
+                        youtubePage->setProperty("webLoaded", true);
+                        auto navigate = [view, youtubeAddress] {
+                            const QString text = youtubeAddress->text().trimmed();
+                            if (text.isEmpty()) return;
+                            QUrl url(text);
+                            if (!url.isValid() || url.scheme().isEmpty()) {
+                                QUrlQuery query;
+                                query.addQueryItem("search_query", text);
+                                url = QUrl("https://www.youtube.com/results");
+                                url.setQuery(query);
+                            }
+                            view->setUrl(url);
+                        };
+                        connect(youtubeGo, &QPushButton::clicked, dialog, navigate);
+                        connect(youtubeAddress, &QLineEdit::returnPressed, dialog, navigate);
+                    }
+                });
+            tabs->setCurrentIndex(2);
+            tabs->setCurrentIndex(0);
+
             auto tracks = new QListWidget(localPage);
             localLayout->addWidget(tracks, 1);
             auto controls = new QHBoxLayout();
@@ -660,7 +765,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             connect(volume, &QSlider::valueChanged, localPage, [audio](int value) { audio->setVolume(value / 100.0); });
             tabs->addTab(localPage, tr("Local files"));
             layout->addWidget(tabs, 1);
-            auto note = new QLabel(tr("Music services run in this window. Sign in using the service's own page."), dialog);
+            auto note = new QLabel(tr("Embedded browsing · lightweight request filter blocks common ad and tracking hosts; YouTube may still serve ads or change its delivery."), dialog);
             note->setStyleSheet("color:rgba(235,225,230,170);font-size:10px;");
             layout->addWidget(note);
             dialog->show();
