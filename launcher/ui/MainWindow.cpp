@@ -57,6 +57,7 @@
 #include <QButtonGroup>
 #include <QFileDialog>
 #include <QHBoxLayout>
+#include <QVBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QKeyEvent>
@@ -331,7 +332,40 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+        // Volcano identity header above the instance library.
+        auto brandHeader = new QFrame(ui->centralWidget);
+        brandHeader->setObjectName(QStringLiteral("volcanoHero"));
+        brandHeader->setMinimumHeight(78);
+        brandHeader->setMaximumHeight(86);
+
+        auto brandLayout = new QHBoxLayout(brandHeader);
+        brandLayout->setContentsMargins(20, 12, 20, 12);
+        brandLayout->setSpacing(14);
+
+        auto brandMark = new QLabel(brandHeader);
+        brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
+        brandMark->setPixmap(APPLICATION->logo().pixmap(46, 46));
+        brandLayout->addWidget(brandMark);
+
+        auto brandCopy = new QVBoxLayout();
+        brandCopy->setContentsMargins(0, 0, 0, 0);
+        brandCopy->setSpacing(2);
+
+        auto brandTitle = new QLabel(tr("VOLCANO LAUNCHER"), brandHeader);
+        brandTitle->setObjectName(QStringLiteral("volcanoBrandTitle"));
+        auto brandSubtitle = new QLabel(tr("Your Minecraft worlds. One place to launch."), brandHeader);
+        brandSubtitle->setObjectName(QStringLiteral("volcanoBrandSubtitle"));
+        brandCopy->addWidget(brandTitle);
+        brandCopy->addWidget(brandSubtitle);
+        brandLayout->addLayout(brandCopy);
+        brandLayout->addStretch(1);
+
+        auto brandTag = new QLabel(tr("MINECRAFT  /  JAVA EDITION"), brandHeader);
+        brandTag->setObjectName(QStringLiteral("volcanoBrandTag"));
+        brandLayout->addWidget(brandTag);
+
+        ui->horizontalLayout->addWidget(brandHeader);
+        ui->horizontalLayout->addWidget(view, 1);
     }
     // The cat background
     {
