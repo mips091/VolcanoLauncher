@@ -379,17 +379,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto dialog = new QDialog(this);
             dialog->setAttribute(Qt::WA_DeleteOnClose);
             dialog->setWindowTitle(tr("Volcano Skin Studio"));
-            dialog->setMinimumSize(680, 520);
+            dialog->setMinimumSize(560, 440);
             auto root = new QVBoxLayout(dialog);
-            root->setContentsMargins(14, 14, 14, 14);
-            root->setSpacing(9);
+            root->setContentsMargins(10, 10, 10, 10);
+            root->setSpacing(6);
 
             auto heading = new QLabel(tr("SKIN STUDIO  /  BROWSE & APPLY"), dialog);
             heading->setStyleSheet("font-size:15px;font-weight:800;letter-spacing:1px;color:#ff9a9e;");
             root->addWidget(heading);
-            auto accountLabel = new QLabel(account && account->hasProfile()
-                ? tr("Signed in as %1").arg(account->profileName())
-                : tr("Sign in to a Microsoft Minecraft account to apply skins."), dialog);
+            const bool canUploadSkin = account && account->hasProfile() &&
+                account->accountType() == AccountType::MSA && account->ownsMinecraft() &&
+                !account->accessToken().isEmpty();
+            auto accountLabel = new QLabel(canUploadSkin
+                ? tr("Microsoft account: %1 · Skin upload ready").arg(account->profileName())
+                : tr("Preview is available. Applying skins requires a signed-in Microsoft account that owns Minecraft."), dialog);
             root->addWidget(accountLabel);
             auto currentSkin = new QLabel(dialog);
             currentSkin->setAlignment(Qt::AlignCenter);
@@ -407,8 +410,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             scroll->setWidgetResizable(true);
             auto gridHost = new QWidget(scroll);
             auto grid = new QGridLayout(gridHost);
-            grid->setContentsMargins(6, 6, 6, 6);
-            grid->setSpacing(10);
+            grid->setContentsMargins(4, 4, 4, 4);
+            grid->setSpacing(7);
             scroll->setWidget(gridHost);
             root->addWidget(scroll, 1);
             auto attribution = new QLabel(tr("Skin catalogue by Mosaicary · Select a skin to preview and apply"), dialog);
@@ -481,8 +484,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                             auto card = new QToolButton(gridHost);
                             card->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
                             card->setText(author.isEmpty() ? name : name + "\n" + author);
-                            card->setIconSize(QSize(118, 118));
-                            card->setMinimumSize(148, 170);
+                            card->setIconSize(QSize(92, 92));
+                            card->setMinimumSize(122, 142);
                             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
                             card->setToolTip(name);
                             grid->addWidget(card, index / 3, index % 3);
@@ -496,9 +499,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                             });
                             QObject::connect(card, &QToolButton::clicked, dialog,
                                 [network, dialog, account, png, variant, name] {
-                                    if (!account || !account->hasProfile() || account->accessToken().isEmpty()) {
-                                        QMessageBox::information(dialog, QObject::tr("Sign in required"),
-                                            QObject::tr("Sign in to your Microsoft Minecraft account before applying a skin."));
+                                    if (!account || !account->hasProfile() || account->accountType() != AccountType::MSA ||
+                                        !account->ownsMinecraft() || account->accessToken().isEmpty()) {
+                                        QMessageBox::information(dialog, QObject::tr("Microsoft account required"),
+                                            QObject::tr("Skin uploads require an online Microsoft account that owns Minecraft. The selected account is offline or does not have a valid Minecraft session. Add or switch to your Microsoft account, refresh its login, then apply the skin again."));
                                         return;
                                     }
                                     auto download = network->get(QNetworkRequest(QUrl(png)));
@@ -559,7 +563,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto dialog = new QDialog(this);
             dialog->setAttribute(Qt::WA_DeleteOnClose);
             dialog->setWindowTitle(tr("Volcano Music"));
-            dialog->resize(900, 620);
+            dialog->resize(760, 520);
             auto layout = new QVBoxLayout(dialog);
             layout->setContentsMargins(10, 10, 10, 10);
             layout->setSpacing(8);
@@ -716,18 +720,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
         brandMark->setPixmap(APPLICATION->logo().pixmap(34, 34));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
-        // Give toolbar controls the same short spring-like hover motion.
-        for (auto* button : findChildren<QAbstractButton*>()) {
-            if (button->graphicsEffect()) button->setGraphicsEffect(nullptr);
-            button->setGraphicsEffect(new VolcanoWobbleEffect(button));
-        }
-        // Re-apply after Qt has materialized toolbar tool buttons and their hover regions.
-        QTimer::singleShot(0, this, [this] {
-            const auto buttons = findChildren<QAbstractButton*>();
-            for (auto* button : buttons) {
-                if (!button->graphicsEffect()) button->setGraphicsEffect(new VolcanoWobbleEffect(button));
-            }
-        });
+        // Keep the animated effect on the brand mark only. Applying a graphics
+        // effect to every toolbar button forces extra off-screen painting.
+        // Hover feedback for controls is handled by the lightweight theme stylesheet.
         brandLayout->addWidget(brandMark);
 
         auto brandCopy = new QVBoxLayout();
