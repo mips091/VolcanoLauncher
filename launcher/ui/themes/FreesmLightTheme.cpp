@@ -127,6 +127,22 @@ QScrollBar:horizontal{background:transparent;height:8px;margin:2px}
 QScrollBar::handle:horizontal{background:rgba(130,85,100,95);border-radius:4px;min-width:26px}
 QScrollBar::handle:horizontal:hover{background:#d92950}
 QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal{width:0}
+
+QFrame#volcanoSidebar{background:rgba(255,247,251,205);border:1px solid rgba(255,255,255,230);border-top:1px solid #fff;border-radius:18px}
+QFrame#volcanoDashboard{background:rgba(255,247,251,175);border:1px solid rgba(255,255,255,210);border-top:1px solid #fff;border-radius:18px}
+QLabel#volcanoSideCaption{color:#986579;font-size:7pt;font-weight:800;letter-spacing:1.2px;padding:5px 4px}
+QLabel#volcanoSideFooter{color:#9b7888;font-size:7pt;padding:8px 4px;border-top:1px solid rgba(110,60,85,30)}
+QLabel#volcanoDashboardTitle{color:#402333;font-size:19pt;font-weight:800;letter-spacing:-.4px}
+QLabel#volcanoDashboardSubtitle{color:#806274;font-size:8.5pt}
+QToolButton[volcanoNavItem="true"]{text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 9px;color:#553649}
+QToolButton[volcanoNavItem="true"]:hover{background:rgba(205,62,102,18);border:1px solid rgba(175,78,110,45);color:#9b294e}
+QToolButton[volcanoNavItem="true"][selected="true"],QToolButton[volcanoNavItem="true"]:checked{background:rgba(220,45,85,30);border:1px solid rgba(180,55,90,75);color:#9b294e}
+QToolButton#volcanoQuickCard{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,235),stop:1 rgba(245,218,230,170));border:1px solid rgba(255,255,255,245);border-top:1px solid #fff;border-radius:13px;padding:9px 12px;text-align:left;color:#543044;font-weight:700}
+QToolButton#volcanoQuickCard:hover{background:#fff;border-color:#df9aae}
+QToolButton#volcanoQuickCard:pressed{background:rgba(220,45,85,30)}
+QPushButton#volcanoPrimaryButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff829f,stop:1 #d92d59);border:1px solid rgba(255,205,218,170);border-radius:10px;padding:7px 13px;color:#fff;font-weight:800}
+QPushButton#volcanoPrimaryButton:hover{background:#ff9db4}
+QWidget#volcanoInstanceLibrary{background:rgba(255,250,252,145);border:1px solid rgba(255,255,255,195);border-radius:13px}
 QToolTip{background:rgba(255,250,251,248);color:#492d38;border:1px solid rgba(255,255,255,245);padding:6px;border-radius:8px})VOLCANO");
 }
 QString FreesmLightTheme::tooltip()
