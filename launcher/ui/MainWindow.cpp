@@ -161,7 +161,7 @@ public:
     }
 
 protected:
-    bool eventFilter(QObject* watched, QEvent* event) override
+    bool eventFilter(QObject*, QEvent* event) override
     {
         if (event->type() == QEvent::Enter) {
             m_animation.stop();
@@ -406,6 +406,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
         brandMark->setPixmap(APPLICATION->logo().pixmap(46, 46));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
+        // Give toolbar controls the same short spring-like hover motion.
+        for (auto* button : findChildren<QToolButton*>()) {
+            button->setGraphicsEffect(new VolcanoWobbleEffect(button));
+        }
         brandLayout->addWidget(brandMark);
 
         auto brandCopy = new QVBoxLayout();
