@@ -1,21 +1,34 @@
 # Volcano Launcher
 
-A community-maintained Minecraft launcher fork based on [Freesm Launcher](https://github.com/FreesmTeam/FreesmLauncher), itself based on Prism Launcher.
+**Volcano Launcher** is a community-driven Minecraft launcher for managing game instances, accounts, mod loaders, modpacks, worlds, resource packs, and more.
 
-## Project status
+It is built on the Freesm Launcher / Prism Launcher codebase and keeps the upstream project's proven Qt interface and instance-management engine while introducing a distinct Volcano visual identity.
 
-Volcano Launcher is currently an early rebrand/fork. Core launcher functionality and upstream compatibility are inherited from Freesm Launcher; Volcano-specific features and release infrastructure are being developed.
+## Highlights
 
-## Build
+- Manage multiple Minecraft versions and isolated instances
+- Install and manage Fabric, Forge, Quilt, and supported modpacks
+- Browse and manage mods and other game resources
+- Configure Java runtimes, memory, launch options, and accounts
+- Import and export supported modpack formats
+- Dark **Volcano Ember** and light **Volcano Light** themes
+- Linux, Windows, and macOS build support inherited from upstream
 
-See the upstream [build instructions](https://github.com/FreesmTeam/FreesmLauncher/blob/develop/README.md) for the required dependencies and platform-specific build steps. The project uses CMake and Qt 6.
+## Building
 
-## Upstream and licensing
+Volcano Launcher uses **CMake** and **Qt 6**. Start with the upstream build prerequisites and platform-specific instructions:
 
-This project preserves the upstream licensing and notices. It is distributed under **GNU GPL-3.0**; see [LICENSE](LICENSE). Please retain all original copyright notices when redistributing.
+- [Freesm Launcher build guide](https://github.com/FreesmTeam/FreesmLauncher/blob/develop/README.md)
+- [Contributing guide](docs/CONTRIBUTING.md)
+
+For Linux distributions, use the dependencies for your distribution and build with CMake. The primary development branch is `develop`.
+
+## Project relationship
+
+Volcano Launcher is an independent community fork. It is not affiliated with or endorsed by Freesm Launcher, Prism Launcher, or Mojang.
+
+This project retains upstream notices and contributions. Distributed source remains under **GNU GPL-3.0-only**; see [LICENSE](LICENSE).
 
 - [Freesm Launcher](https://github.com/FreesmTeam/FreesmLauncher)
 - [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher)
 - [MultiMC](https://github.com/MultiMC)
-
-Volcano Launcher is an independent community fork and is not affiliated with or endorsed by the upstream projects.
