@@ -79,6 +79,7 @@
 #include <QWidget>
 #include <QWidgetAction>
 #include <QDialog>
+#include <QDesktopServices>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSlider>
@@ -389,6 +390,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     reply->deleteLater();
                 });
             }
+            auto browse = new QPushButton(tr("Browse skins online"), &dialog);
+            layout->addWidget(browse);
+            connect(browse, &QPushButton::clicked, &dialog, [] {
+                QDesktopServices::openUrl(QUrl("https://www.minecraftskins.com/"));
+            });
             auto close = new QPushButton(tr("Close"), &dialog);
             layout->addWidget(close);
             connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
@@ -404,6 +410,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             dialog->setWindowTitle(tr("Volcano Music Player"));
             dialog->setMinimumSize(460, 380);
             auto layout = new QVBoxLayout(dialog);
+            auto serviceLabel = new QLabel(tr("Stream online or keep using your local playlist."), dialog);
+            layout->addWidget(serviceLabel);
+            auto services = new QHBoxLayout();
+            auto spotify = new QPushButton(tr("Spotify"), dialog);
+            auto youtubeMusic = new QPushButton(tr("YouTube Music"), dialog);
+            services->addWidget(spotify);
+            services->addWidget(youtubeMusic);
+            layout->addLayout(services);
+            connect(spotify, &QPushButton::clicked, dialog, [] {
+                QDesktopServices::openUrl(QUrl("https://open.spotify.com/"));
+            });
+            connect(youtubeMusic, &QPushButton::clicked, dialog, [] {
+                QDesktopServices::openUrl(QUrl("https://music.youtube.com/"));
+            });
             auto tracks = new QListWidget(dialog);
             layout->addWidget(tracks, 1);
             auto controls = new QHBoxLayout();
