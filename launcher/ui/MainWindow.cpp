@@ -115,7 +115,7 @@
 namespace {
 class VolcanoHoverAnimator final : public QObject {
 public:
-    explicit VolcanoHoverAnimator(QToolButton* button) : QObject(button), m_button(button), m_base(button->iconSize())
+    explicit VolcanoHoverAnimator(QToolButton* button) : QObject(button), m_button(button), m_base(button->iconSize()), m_baseHeight(button->minimumHeight())
     {
         button->setAttribute(Qt::WA_Hover, true);
         button->setMouseTracking(true);
@@ -130,17 +130,25 @@ protected:
             return QObject::eventFilter(watched, event);
         const bool active = event->type() == QEvent::Enter || event->type() == QEvent::HoverEnter;
         auto animation = new QPropertyAnimation(m_button, "iconSize", m_button);
-        animation->setDuration(170);
-        animation->setEasingCurve(QEasingCurve::OutCubic);
+        animation->setDuration(210);
+        animation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
         animation->setStartValue(m_button->iconSize());
-        animation->setEndValue(active ? QSize(m_base.width() + 2, m_base.height() + 2) : m_base);
+        animation->setEndValue(active ? QSize(m_base.width() + 3, m_base.height() + 3) : m_base);
+        auto heightAnimation = new QPropertyAnimation(m_button, "minimumHeight", m_button);
+        heightAnimation->setDuration(210);
+        heightAnimation->setEasingCurve(active ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
+        heightAnimation->setStartValue(m_button->minimumHeight());
+        heightAnimation->setEndValue(active ? m_baseHeight + 3 : m_baseHeight);
         QObject::connect(animation, &QPropertyAnimation::finished, animation, &QObject::deleteLater);
+        QObject::connect(heightAnimation, &QPropertyAnimation::finished, heightAnimation, &QObject::deleteLater);
         animation->start();
+        heightAnimation->start();
         return false;
     }
 private:
     QToolButton* m_button;
     QSize m_base;
+    int m_baseHeight;
 };
 
 class VolcanoAdFilter final : public QWebEngineUrlRequestInterceptor {
