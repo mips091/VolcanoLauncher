@@ -924,87 +924,32 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        // Volcano dashboard shell: compact navigation, content canvas and the
-        // existing instance action rail. The underlying instance model/view is
-        // retained so all launcher operations continue to work.
-        ui->horizontalLayout->setContentsMargins(12, 10, 12, 8);
-        ui->horizontalLayout->setSpacing(10);
-        ui->mainToolBar->hide();
+        // Volcano compact workspace: a single full-width library canvas.
+        ui->horizontalLayout->setContentsMargins(18, 14, 18, 12);
+        ui->horizontalLayout->setSpacing(0);
+
+        // Keep primary navigation in the native top toolbar; no duplicate sidebar.
+        ui->mainToolBar->show();
+        ui->mainToolBar->setIconSize(QSize(16, 16));
+        ui->mainToolBar->setMovable(false);
+        ui->mainToolBar->setFloatable(false);
         ui->menuBar->hide();
         ui->newsToolBar->hide();
 
-        auto sidebar = new QFrame(ui->centralWidget);
-        sidebar->setObjectName(QStringLiteral("volcanoSidebar"));
-        sidebar->setMinimumWidth(166);
-        sidebar->setMaximumWidth(184);
-        auto sidebarLayout = new QVBoxLayout(sidebar);
-        sidebarLayout->setContentsMargins(12, 14, 12, 12);
-        sidebarLayout->setSpacing(7);
-
-        auto brandRow = new QHBoxLayout();
-        brandRow->setSpacing(8);
-        auto brandMark = new QLabel(sidebar);
-        brandMark->setPixmap(APPLICATION->logo().pixmap(30, 30));
-        brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
-        auto brandName = new QLabel(QStringLiteral("VOLCANO"), sidebar);
-        brandName->setObjectName(QStringLiteral("volcanoBrandTitle"));
-        brandName->setStyleSheet("font-size:13pt;font-weight:900;letter-spacing:1px;");
-        brandRow->addWidget(brandMark);
-        brandRow->addWidget(brandName);
-        brandRow->addStretch(1);
-        sidebarLayout->addLayout(brandRow);
-
-        auto sideCaption = new QLabel(tr("MINECRAFT LAUNCHER"), sidebar);
-        sideCaption->setObjectName(QStringLiteral("volcanoSideCaption"));
-        sidebarLayout->addWidget(sideCaption);
-        sidebarLayout->addSpacing(12);
-
-        auto addNavAction = [sidebar, sidebarLayout](QAction* action, bool selected = false) {
-            auto button = new QToolButton(sidebar);
-            button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            button->setMinimumHeight(34);
-            button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-            button->setProperty("volcanoNavItem", true);
-            if (selected) button->setProperty("selected", true);
-            sidebarLayout->addWidget(button);
-            return button;
-        };
-        addNavAction(ui->actionAddInstance, true);
-        addNavAction(ui->actionFoldersButton);
-        addNavAction(ui->actionSettings);
-        addNavAction(ui->actionHelpButton);
-        addNavAction(ui->actionAccountsButton);
-        sidebarLayout->addSpacing(10);
-
-        auto sectionLabel = new QLabel(tr("YOUR SPACE"), sidebar);
-        sectionLabel->setObjectName(QStringLiteral("volcanoSideCaption"));
-        sidebarLayout->addWidget(sectionLabel);
-        auto skinActionRef = findChild<QAction*>(QStringLiteral("volcanoSkinAction"));
-        auto musicActionRef = findChild<QAction*>(QStringLiteral("volcanoMusicAction"));
-        auto wallpaperActionRef = findChild<QAction*>(QStringLiteral("volcanoWallpaperAction"));
-        if (skinActionRef) addNavAction(skinActionRef);
-        if (musicActionRef) addNavAction(musicActionRef);
-        if (wallpaperActionRef) addNavAction(wallpaperActionRef);
-        sidebarLayout->addStretch(1);
-
-        auto footer = new QLabel(tr("VOLCANO  •  JAVA EDITION"), sidebar);
-        footer->setObjectName(QStringLiteral("volcanoSideFooter"));
-        footer->setWordWrap(true);
-        sidebarLayout->addWidget(footer);
-
         auto dashboard = new QFrame(ui->centralWidget);
         dashboard->setObjectName(QStringLiteral("volcanoDashboard"));
+        dashboard->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         auto dashboardLayout = new QVBoxLayout(dashboard);
-        dashboardLayout->setContentsMargins(16, 14, 16, 10);
-        dashboardLayout->setSpacing(10);
+        dashboardLayout->setContentsMargins(20, 16, 20, 14);
+        dashboardLayout->setSpacing(12);
 
         auto headingRow = new QHBoxLayout();
+        headingRow->setSpacing(12);
         auto headingCopy = new QVBoxLayout();
         headingCopy->setSpacing(2);
-        auto heading = new QLabel(tr("Your Minecraft Library"), dashboard);
+        auto heading = new QLabel(tr("Minecraft Library"), dashboard);
         heading->setObjectName(QStringLiteral("volcanoDashboardTitle"));
-        auto subheading = new QLabel(tr("All your instances, modpacks and worlds in one place."), dashboard);
+        auto subheading = new QLabel(tr("Your instances, modpacks and worlds — all in one place."), dashboard);
         subheading->setObjectName(QStringLiteral("volcanoDashboardSubtitle"));
         headingCopy->addWidget(heading);
         headingCopy->addWidget(subheading);
@@ -1013,40 +958,50 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto addButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), dashboard);
         addButton->setObjectName(QStringLiteral("volcanoPrimaryButton"));
         addButton->setMinimumHeight(34);
+        addButton->setMinimumWidth(128);
         connect(addButton, &QPushButton::clicked, ui->actionAddInstance, &QAction::trigger);
         headingRow->addWidget(addButton);
         dashboardLayout->addLayout(headingRow);
 
         auto quickRow = new QHBoxLayout();
-        quickRow->setSpacing(8);
+        quickRow->setSpacing(9);
         auto makeQuickCard = [dashboard, quickRow](const QString& title, const QString& detail,
                                                    const QString& icon, QAction* action) {
             auto card = new QToolButton(dashboard);
             card->setObjectName(QStringLiteral("volcanoQuickCard"));
-            card->setText(title + "\n" + detail);
+            card->setText(title + QStringLiteral("  ·  ") + detail);
             card->setIcon(QIcon::fromTheme(icon));
             card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            card->setMinimumHeight(52);
+            card->setMinimumHeight(42);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
             quickRow->addWidget(card);
         };
-        makeQuickCard(tr("Skins"), tr("Browse and manage"), "user-identity", skinActionRef);
-        makeQuickCard(tr("Music & video"), tr("Listen and learn"), "audio-headphones", musicActionRef);
-        makeQuickCard(tr("Wallpaper"), tr("Personalize Volcano"), "preferences-desktop-wallpaper", wallpaperActionRef);
+        auto skinActionRef = findChild<QAction*>(QStringLiteral("volcanoSkinAction"));
+        auto musicActionRef = findChild<QAction*>(QStringLiteral("volcanoMusicAction"));
+        auto wallpaperActionRef = findChild<QAction*>(QStringLiteral("volcanoWallpaperAction"));
+        makeQuickCard(tr("Skins"), tr("Browse & manage"), "user-identity", skinActionRef);
+        makeQuickCard(tr("Music & video"), tr("Listen & learn"), "audio-headphones", musicActionRef);
+        makeQuickCard(tr("Wallpaper"), tr("Choose a background"), "preferences-desktop-wallpaper", wallpaperActionRef);
         dashboardLayout->addLayout(quickRow);
 
         view->setObjectName(QStringLiteral("volcanoInstanceLibrary"));
-        view->setMinimumWidth(280);
+        view->setMinimumWidth(0);
+        view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         dashboardLayout->addWidget(view, 1);
-
-        ui->horizontalLayout->addWidget(sidebar);
         ui->horizontalLayout->addWidget(dashboard, 1);
+
+        // Instance actions live in a compact horizontal rail, never in a right column.
+        ui->instanceToolBar->setOrientation(Qt::Horizontal);
+        ui->instanceToolBar->setAllowedAreas(Qt::BottomToolBarArea);
+        ui->instanceToolBar->setMovable(false);
+        ui->instanceToolBar->setFloatable(false);
         ui->instanceToolBar->setIconSize(QSize(15, 15));
-        ui->instanceToolBar->setMinimumWidth(148);
-        ui->instanceToolBar->setMaximumWidth(166);
-        ui->instanceToolBar->setStyleSheet("QToolButton{padding:5px 7px;min-height:27px;}");
-        ui->statusBar->setMinimumHeight(25);
+        ui->instanceToolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        addToolBar(Qt::BottomToolBarArea, ui->instanceToolBar);
+        ui->instanceToolBar->setStyleSheet(
+            "QToolButton{padding:5px 9px;min-height:26px;} QToolBar{spacing:5px;padding:4px 8px;}");
+        ui->statusBar->setMinimumHeight(24);
         if (musicActionRef) {
             auto musicQuick = new QToolButton(ui->statusBar);
             musicQuick->setDefaultAction(musicActionRef);
@@ -2448,51 +2403,3 @@ void MainWindow::checkInstancePathForProblems()
         warning.exec();
     }
     auto tempFolderText =
-        tr("This is a problem: <br/>"
-           " - The launcher will likely be deleted without warning by the operating system <br/>"
-           " - close the launcher now and extract it to a real location, not a temporary folder");
-    QString pathfoldername = QDir(instanceFolder).absolutePath();
-    if (pathfoldername.contains("Rar$", Qt::CaseInsensitive)) {
-        QMessageBox warning(this);
-        warning.setText(tr("Your instance folder contains \'Rar$\' - that means you haven't extracted the launcher archive!"));
-        warning.setInformativeText(tempFolderText);
-        warning.setDefaultButton(QMessageBox::Ok);
-        warning.exec();
-    } else if (pathfoldername.startsWith(QDir::tempPath()) || pathfoldername.contains("/TempState/")) {
-        QMessageBox warning(this);
-        warning.setText(tr("Your instance folder is in a temporary folder: \'%1\'!").arg(QDir::tempPath()));
-        warning.setInformativeText(tempFolderText);
-        warning.setDefaultButton(QMessageBox::Ok);
-        warning.exec();
-    }
-}
-
-void MainWindow::updateStatusCenter()
-{
-    m_statusCenter->setVisible(APPLICATION->settings()->get("ShowGlobalGameTime").toBool());
-
-    int timePlayed = APPLICATION->instances()->getTotalPlayTime();
-    if (timePlayed > 0) {
-        m_statusCenter->setText(
-            tr("Total playtime: %1")
-                .arg(Time::prettifyDuration(timePlayed, APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool())));
-    }
-}
-// "Instance actions" are actions that require an instance to be selected (i.e. "new instance" is not here)
-// Actions that also require other conditions (e.g. a running instance) won't be changed.
-void MainWindow::setInstanceActionsEnabled(bool enabled)
-{
-    ui->actionEditInstance->setEnabled(enabled);
-    ui->actionChangeInstGroup->setEnabled(enabled);
-    ui->actionViewSelectedInstFolder->setEnabled(enabled);
-    ui->actionExportInstance->setEnabled(enabled);
-    ui->actionDeleteInstance->setEnabled(enabled);
-    ui->actionCopyInstance->setEnabled(enabled);
-    ui->actionCreateInstanceShortcut->setEnabled(enabled);
-}
-
-void MainWindow::refreshCurrentInstance()
-{
-    auto current = view->selectionModel()->currentIndex();
-    instanceChanged(current, current);
-}
