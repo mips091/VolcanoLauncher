@@ -625,6 +625,43 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             dialog->show();
         });
 
+        auto wallpaperAction = new QAction(QIcon::fromTheme("preferences-desktop-wallpaper"), tr("Wallpaper"), this);
+        wallpaperAction->setToolTip(tr("Choose a Volcano wallpaper or a local image"));
+        ui->mainToolBar->addAction(wallpaperAction);
+        connect(wallpaperAction, &QAction::triggered, this, [this] {
+            QMenu menu(this);
+            auto choose = menu.addAction(tr("Choose local image…"));
+            auto reset = menu.addAction(tr("Use Volcano default wave"));
+            auto selected = menu.exec(QCursor::pos());
+            if (selected == choose) {
+                const QString file = QFileDialog::getOpenFileName(this, tr("Choose launcher wallpaper"), QDir::homePath(),
+                    tr("Images (*.png *.jpg *.jpeg *.webp *.bmp)"));
+                if (file.isEmpty()) return;
+                QPixmap image(file);
+                if (image.isNull()) {
+                    QMessageBox::warning(this, tr("Wallpaper"), tr("The selected image could not be loaded."));
+                    return;
+                }
+                APPLICATION->settings()->set("VolcanoWallpaper", QFileInfo(file).absoluteFilePath());
+            } else if (selected == reset) {
+                APPLICATION->settings()->set("VolcanoWallpaper", QString());
+            } else {
+                return;
+            }
+            const QString path = APPLICATION->settings()->get("VolcanoWallpaper").toString();
+            if (path.isEmpty()) {
+                ui->centralWidget->setStyleSheet(QString());
+            } else {
+                const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
+                ui->centralWidget->setStyleSheet(QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+            }
+        });
+        const QString savedWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
+        if (!savedWallpaper.isEmpty() && QFileInfo::exists(savedWallpaper)) {
+            const QString encoded = QUrl::fromLocalFile(savedWallpaper).toString(QUrl::FullyEncoded);
+            ui->centralWidget->setStyleSheet(QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+        }
+
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
         musicAction->setToolTip(tr("Listen to Spotify and YouTube Music inside Volcano"));
         ui->mainToolBar->addAction(musicAction);
@@ -702,6 +739,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             tabs->setCurrentIndex(2);
             tabs->setCurrentIndex(0);
 
+            auto localPage = new QWidget(tabs);
+            auto localLayout = new QVBoxLayout(localPage);
+            localLayout->setContentsMargins(8, 8, 8, 8);
             auto tracks = new QListWidget(localPage);
             localLayout->addWidget(tracks, 1);
             auto controls = new QHBoxLayout();
