@@ -207,19 +207,36 @@ void AppearanceWidget::loadThemeSettings()
             m_ui->iconsComboBox->setCurrentIndex(i);
     }
 
-    const QString currentTheme = settings->get("ApplicationTheme").toString();
+    QString currentTheme = settings->get("ApplicationTheme").toString();
     auto themes = APPLICATION->themeManager()->getValidApplicationThemes();
-    for (int i = 0; i < themes.count(); ++i) {
-        ITheme* theme = themes[i];
+    int selectedThemeIndex = -1;
+    for (ITheme* theme : themes) {
+        // Volcano exposes only its two branded application themes in the UI.
+        // Other built-in and user-installed themes remain registered internally
+        // so existing configurations and theme resources stay compatible.
+        const QString themeId = theme->id();
+        if (themeId != "freesm" && themeId != "freesm-light")
+            continue;
 
-        m_ui->widgetStyleComboBox->addItem(theme->name(), theme->id());
+        const int index = m_ui->widgetStyleComboBox->count();
+        m_ui->widgetStyleComboBox->addItem(theme->name(), themeId);
 
         if (!theme->tooltip().isEmpty())
-            m_ui->widgetStyleComboBox->setItemData(i, theme->tooltip(), Qt::ToolTipRole);
+            m_ui->widgetStyleComboBox->setItemData(index, theme->tooltip(), Qt::ToolTipRole);
 
-        if (currentTheme == theme->id())
-            m_ui->widgetStyleComboBox->setCurrentIndex(i);
+        if (currentTheme == themeId)
+            selectedThemeIndex = index;
     }
+
+    // Migrate old selections (Adwaita, Breeze, Raye, custom themes, etc.)
+    // to Volcano Ember instead of leaving the selector with no active entry.
+    if (selectedThemeIndex < 0) {
+        currentTheme = "freesm";
+        settings->set("ApplicationTheme", currentTheme);
+        selectedThemeIndex = m_ui->widgetStyleComboBox->findData(currentTheme);
+        APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+    }
+    m_ui->widgetStyleComboBox->setCurrentIndex(selectedThemeIndex);
 
     if (!m_themesOnly) {
         const QString currentCat = settings->get("BackgroundCat").toString();
