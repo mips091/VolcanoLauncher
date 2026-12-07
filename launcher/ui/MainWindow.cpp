@@ -192,7 +192,7 @@ protected:
 
 private:
     QVariantAnimation m_animation;
-    qreal m_angle = 0.0;
+    qreal m_angle = 0.0;\n    qreal m_scale = 1.0;
 };
 
 namespace {
