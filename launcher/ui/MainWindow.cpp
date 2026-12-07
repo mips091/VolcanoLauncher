@@ -67,6 +67,7 @@
 #include <QGridLayout>
 #include <QScrollArea>
 #include <QScroller>
+#include <QScrollerProperties>
 #include <QLineEdit>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -248,6 +249,7 @@ public:
         target->setAttribute(Qt::WA_Hover, true);
         target->setMouseTracking(true);
         target->installEventFilter(this);
+        target->setGraphicsEffect(this);
         m_animation.setDuration(440);
         m_animation.setStartValue(0.0);
         m_animation.setKeyValueAt(0.18, 3.8);
@@ -974,6 +976,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
             new VolcanoHoverAnimator(button);
+            new VolcanoWobbleEffect(button);
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
@@ -999,7 +1002,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         addNav(tr("Skin Studio"), "user-identity", skinActionRef);
         addNav(tr("Music & video"), "audio-headphones", musicActionRef);
         addNav(tr("Wallpapers"), "preferences-desktop-wallpaper", wallpaperActionRef);
-        sideLayout->addStretch(1);
         addNav(tr("Add instance"), "list-add", ui->actionAddInstance);
         addNav(tr("Accounts"), "user-accounts", ui->actionAccountsButton);
         addNav(tr("Settings"), "preferences-system", ui->actionSettings);
@@ -1046,6 +1048,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
             new VolcanoHoverAnimator(card);
+            new VolcanoWobbleEffect(card);
             if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
             featuredRow->addWidget(card);
         };
@@ -1068,6 +1071,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         QScroller::grabGesture(view->viewport(), QScroller::TouchGesture);
         QScroller::grabGesture(view->viewport(), QScroller::LeftMouseButtonGesture);
+        auto* instanceScroller = QScroller::scroller(view->viewport());
+        QScrollerProperties scrollProperties = instanceScroller->scrollerProperties();
+        scrollProperties.setScrollMetric(QScrollerProperties::ScrollingCurve, QEasingCurve(QEasingCurve::OutCubic));
+        scrollProperties.setScrollMetric(QScrollerProperties::DecelerationFactor, 0.12);
+        scrollProperties.setScrollMetric(QScrollerProperties::MaximumVelocity, 0.55);
+        scrollProperties.setScrollMetric(QScrollerProperties::DragStartDistance, 0.008);
+        scrollProperties.setScrollMetric(QScrollerProperties::OvershootDragResistanceFactor, 0.25);
+        scrollProperties.setScrollMetric(QScrollerProperties::OvershootScrollDistanceFactor, 0.12);
+        instanceScroller->setScrollerProperties(scrollProperties);
         centerLayout->addWidget(view, 1);
         contentRow->addWidget(center, 1);
 
