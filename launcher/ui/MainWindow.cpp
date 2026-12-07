@@ -570,6 +570,72 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto youtubeMusic = new QWebEngineView(tabs);
             youtubeMusic->setUrl(QUrl("https://music.youtube.com/"));
             tabs->addTab(youtubeMusic, tr("YouTube Music"));
+
+            auto localPage = new QWidget(tabs);
+            auto localLayout = new QVBoxLayout(localPage);
+            localLayout->setContentsMargins(8, 8, 8, 8);
+            auto tracks = new QListWidget(localPage);
+            localLayout->addWidget(tracks, 1);
+            auto controls = new QHBoxLayout();
+            auto addTracks = new QPushButton(tr("Add files"), localPage);
+            auto previous = new QPushButton(tr("Previous"), localPage);
+            auto playPause = new QPushButton(tr("Play"), localPage);
+            auto next = new QPushButton(tr("Next"), localPage);
+            controls->addWidget(addTracks);
+            controls->addWidget(previous);
+            controls->addWidget(playPause);
+            controls->addWidget(next);
+            localLayout->addLayout(controls);
+            auto volume = new QSlider(Qt::Horizontal, localPage);
+            volume->setRange(0, 100);
+            volume->setValue(70);
+            localLayout->addWidget(volume);
+            auto player = new QMediaPlayer(localPage);
+            auto audio = new QAudioOutput(localPage);
+            player->setAudioOutput(audio);
+            audio->setVolume(0.70);
+            auto playTrack = [tracks, player, playPause](int row) {
+                if (row < 0 || row >= tracks->count()) return;
+                tracks->setCurrentRow(row);
+                player->setSource(QUrl::fromLocalFile(tracks->item(row)->data(Qt::UserRole).toString()));
+                player->play();
+                playPause->setText(QObject::tr("Pause"));
+            };
+            connect(addTracks, &QPushButton::clicked, localPage, [tracks, playTrack, localPage] {
+                const auto files = QFileDialog::getOpenFileNames(localPage, QObject::tr("Add music files"), QDir::homePath(),
+                    QObject::tr("Audio files (*.mp3 *.ogg *.wav *.flac *.m4a *.opus);;All files (*)"));
+                for (const auto& file : files) {
+                    auto item = new QListWidgetItem(QFileInfo(file).fileName(), tracks);
+                    item->setData(Qt::UserRole, file);
+                }
+                if (tracks->count() == files.size() && !files.isEmpty()) playTrack(0);
+            });
+            connect(playPause, &QPushButton::clicked, localPage, [player, playPause, tracks, playTrack] {
+                if (player->playbackState() == QMediaPlayer::PlayingState) {
+                    player->pause();
+                    playPause->setText(QObject::tr("Play"));
+                } else if (player->playbackState() == QMediaPlayer::PausedState) {
+                    player->play();
+                    playPause->setText(QObject::tr("Pause"));
+                } else if (tracks->count() > 0) {
+                    playTrack(qMax(0, tracks->currentRow()));
+                }
+            });
+            connect(previous, &QPushButton::clicked, localPage, [tracks, playTrack] {
+                if (tracks->count() > 0) playTrack((tracks->currentRow() - 1 + tracks->count()) % tracks->count());
+            });
+            connect(next, &QPushButton::clicked, localPage, [tracks, playTrack] {
+                if (tracks->count() > 0) playTrack((tracks->currentRow() + 1) % tracks->count());
+            });
+            connect(tracks, &QListWidget::itemDoubleClicked, localPage, [tracks, playTrack](QListWidgetItem* item) {
+                playTrack(tracks->row(item));
+            });
+            connect(player, &QMediaPlayer::mediaStatusChanged, localPage, [tracks, playTrack](QMediaPlayer::MediaStatus status) {
+                if (status == QMediaPlayer::EndOfMedia && tracks->count() > 0)
+                    playTrack((tracks->currentRow() + 1) % tracks->count());
+            });
+            connect(volume, &QSlider::valueChanged, localPage, [audio](int value) { audio->setVolume(value / 100.0); });
+            tabs->addTab(localPage, tr("Local files"));
             layout->addWidget(tabs, 1);
             auto note = new QLabel(tr("Music services run in this window. Sign in using the service's own page."), dialog);
             note->setStyleSheet("color:rgba(235,225,230,170);font-size:10px;");
