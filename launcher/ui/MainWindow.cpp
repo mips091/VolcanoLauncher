@@ -47,6 +47,7 @@
 
 #include <QDir>
 #include <QEvent>
+#include <QEasingCurve>
 #include <QGraphicsEffect>
 #include <QPainter>
 #include <QVariantAnimation>
@@ -138,6 +139,61 @@
 #include "Json.h"
 
 #include "MMCTime.h"
+
+class VolcanoWobbleEffect final : public QGraphicsEffect
+{
+public:
+    explicit VolcanoWobbleEffect(QWidget* target) : QGraphicsEffect(), m_animation(this)
+    {
+        target->installEventFilter(this);
+        m_animation.setDuration(520);
+        m_animation.setStartValue(0.0);
+        m_animation.setKeyValueAt(0.22, 2.6);
+        m_animation.setKeyValueAt(0.43, -2.1);
+        m_animation.setKeyValueAt(0.64, 1.35);
+        m_animation.setKeyValueAt(0.82, -0.65);
+        m_animation.setEndValue(0.0);
+        m_animation.setEasingCurve(QEasingCurve::OutCubic);
+        connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            m_angle = value.toReal();
+            update();
+        });
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::Enter) {
+            m_animation.stop();
+            m_animation.start();
+        } else if (event->type() == QEvent::Leave) {
+            m_animation.stop();
+            m_angle = 0.0;
+            update();
+        }
+        return QGraphicsEffect::eventFilter(watched, event);
+    }
+
+    QRectF boundingRectFor(const QRectF& rect) const override
+    {
+        return rect.adjusted(-5.0, -5.0, 5.0, 5.0);
+    }
+
+    void draw(QPainter* painter) override
+    {
+        const QRectF bounds = sourceBoundingRect(Qt::LogicalCoordinates);
+        painter->save();
+        painter->translate(bounds.center());
+        painter->rotate(m_angle);
+        painter->translate(-bounds.center());
+        drawSource(painter);
+        painter->restore();
+    }
+
+private:
+    QVariantAnimation m_animation;
+    qreal m_angle = 0.0;
+};
 
 namespace {
 QString profileInUseFilter(const QString& profile, bool used)
