@@ -84,7 +84,7 @@ bool FreesmLightTheme::hasStyleSheet()
 QString FreesmLightTheme::appStyleSheet()
 {
     return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:rgba(238,226,231,242);color:#30212a}
-QWidget#centralWidget{border-image:url(:/backgrounds/volcano-wave) 0 0 0 0 stretch stretch}
+QWidget#centralWidget{border-image:url(:/backgrounds/volcano-marbled) 0 0 0 0 stretch stretch}
 QWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:rgba(255,247,249,125);border:0}
 QWidget{color:#30212a;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:8.5pt}
 QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,225),stop:0.35 rgba(255,247,249,185),stop:1 rgba(224,190,202,165));border:1px solid rgba(255,255,255,245);border-top:1px solid #fff;border-radius:14px;margin:4px 6px 3px}
@@ -162,6 +162,36 @@ QToolButton#volcanoQuickCard{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop
 QPushButton#volcanoPrimaryButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff91aa,stop:1 #d82b56);border:1px solid rgba(255,255,255,220);border-radius:12px;padding:8px 16px;color:#fff;font-size:9pt;font-weight:900}
 QWidget#volcanoInstanceLibrary{background:rgba(255,250,252,145);border:1px solid rgba(130,65,88,45);border-radius:15px}
 QStatusBar{background:rgba(255,246,249,232);border-top:1px solid rgba(105,48,69,55)}
+
+QWidget#centralWidget{border-image:url(:/backgrounds/volcano-marbled) 0 0 0 0 stretch stretch}
+QFrame#volcanoGlassShell{background:rgba(250,239,255,180);border:1px solid rgba(255,255,255,220);border-top:1px solid #fff;border-radius:24px}
+QFrame#volcanoGlassSidebar,QFrame#volcanoGlassTools{background:rgba(245,229,252,175);border:0}
+QFrame#volcanoGlassSidebar{border-top-left-radius:23px;border-bottom-left-radius:23px;border-right:1px solid rgba(100,58,120,55)}
+QFrame#volcanoGlassTools{border-top-right-radius:23px;border-bottom-right-radius:23px;border-left:1px solid rgba(100,58,120,55)}
+QWidget#volcanoGlassCenter{background:rgba(255,250,255,75)}
+QLabel#volcanoGlassBrand{font-size:22pt;font-weight:900;letter-spacing:1.2px;color:#43234f}
+QLabel#volcanoGlassCaption{font-size:7pt;font-weight:800;letter-spacing:1.6px;color:#885a9d}
+QLabel#volcanoGlassSection{font-size:7pt;font-weight:900;letter-spacing:1.6px;color:#885a9d;padding:8px 3px 3px}
+QToolButton#volcanoGlassNavItem{background:transparent;border:1px solid transparent;border-radius:11px;padding:9px 10px;text-align:left;color:#563e63;font-size:9pt}
+QToolButton#volcanoGlassNavItem:hover{background:rgba(255,255,255,160);border-color:rgba(125,74,145,75)}
+QToolButton#volcanoGlassNavActive{background:rgba(255,255,255,185);border:1px solid rgba(125,74,145,90);border-radius:11px;padding:9px 10px;text-align:left;color:#45244f;font-weight:800}
+QFrame#volcanoGlassDivider{background:rgba(100,58,120,55);max-height:1px;border:0}
+QLabel#volcanoGlassEyebrow{font-size:7pt;font-weight:900;letter-spacing:2px;color:#985ba9}
+QLabel#volcanoGlassTitle{font-size:23pt;font-weight:900;letter-spacing:-.7px;color:#40204c}
+QLabel#volcanoGlassSubtitle{font-size:9pt;color:#795f85}
+QLabel#volcanoGlassSectionTitle{font-size:8pt;font-weight:900;letter-spacing:1.4px;color:#704183}
+QLabel#volcanoGlassHint{font-size:8pt;color:#806d89}
+QToolButton#volcanoGlassFeature{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,230),stop:.45 rgba(255,255,255,130),stop:1 rgba(207,171,224,150));border:1px solid rgba(255,255,255,235);border-top:1px solid #fff;border-radius:15px;padding:12px 14px;text-align:left;color:#4b2b58;font-size:9pt;font-weight:800}
+QToolButton#volcanoGlassFeature:hover{background:rgba(255,255,255,245);border-color:#fff}
+QToolButton#volcanoGlassAction{background:rgba(255,255,255,130);border:1px solid rgba(120,75,140,65);border-radius:11px;padding:8px 9px;text-align:left;color:#50315d;font-size:8.5pt}
+QToolButton#volcanoGlassAction:hover{background:rgba(255,255,255,220);border-color:#b98acb}
+QPushButton#volcanoGlassPrimary{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #d79ae9,stop:1 #9c5ab7);border:1px solid rgba(255,255,255,230);border-radius:12px;padding:8px 15px;color:#fff;font-weight:900}
+QWidget#volcanoGlassInstanceView{background:rgba(255,255,255,95);border:1px solid rgba(120,75,140,45);border-radius:15px}
+QWidget#volcanoGlassInstanceView QListView,QWidget#volcanoGlassInstanceView QTreeView{background:transparent;border:0}
+QFrame#volcanoGlassDock{background:rgba(246,235,252,185);border:0;border-top:1px solid rgba(100,58,120,55);border-bottom-left-radius:23px;border-bottom-right-radius:23px}
+QLabel#volcanoGlassDockTitle{font-size:9pt;font-weight:900;color:#482653}
+QToolButton#volcanoGlassDockButton{background:rgba(255,255,255,135);border:1px solid rgba(120,75,140,70);border-radius:12px;color:#482653}
+QToolButton#volcanoGlassDockButton:hover{background:#fff;border-color:#b98acb}
 )VOLCANO");
 }
 QString FreesmLightTheme::tooltip()
