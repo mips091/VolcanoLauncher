@@ -83,7 +83,7 @@ bool FreesmLightTheme::hasStyleSheet()
 
 QString FreesmLightTheme::appStyleSheet()
 {
-    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:#f3f5f7} QWidget{color:#202832;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
+    return QStringLiteral(R"VOLCANO(QFrame#volcanoHero{background:palette(base);border:0;border-bottom:1px solid palette(mid)} QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:palette(text)} QLabel#volcanoBrandSubtitle{font-size:9pt;color:palette(mid)} QLabel#volcanoBrandTag{color:#f0713d;background:rgba(240,113,61,0.12);border:1px solid rgba(240,113,61,0.35);border-radius:10px;padding:7px 12px;font-size:8pt;font-weight:700} QMainWindow,QDialog,QWizard,QDockWidget{background:#f3f5f7} QWidget{color:#202832;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
 QMenuBar{background:#ffffff;border-bottom:1px solid #dce2e8;padding:5px 8px} QMenuBar::item{padding:7px 11px;border-radius:7px} QMenuBar::item:selected{background:#fff0e8;color:#bd4e24}
 QMenu{background:#f8fafb;border:1px solid #d4dce4;padding:6px;border-radius:10px} QMenu::item{padding:8px 28px 8px 12px;border-radius:6px} QMenu::item:selected{background:#ffede3;color:#bd4e24}
 QToolBar{background:#ffffff;border:0;border-bottom:1px solid #dce2e8;spacing:7px;padding:9px 12px} QToolBar::separator{background:#d4dce4;width:1px;height:22px;margin:4px 7px}
