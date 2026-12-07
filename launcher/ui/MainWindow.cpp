@@ -356,137 +356,191 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(secretEventFilter, &KonamiCode::triggered, this, &MainWindow::konamiTriggered);
     }
 
-    // Volcano skin preview and local music player.
+    // Volcano skin studio and embedded music services.
     {
-        auto skinAction = new QAction(QIcon::fromTheme("user-identity"), tr("Skin"), this);
-        skinAction->setToolTip(tr("View the active Minecraft account skin"));
+        auto skinAction = new QAction(QIcon::fromTheme("user-identity"), tr("Skins"), this);
+        skinAction->setToolTip(tr("Preview and change your Minecraft skin"));
         ui->mainToolBar->addAction(skinAction);
         connect(skinAction, &QAction::triggered, this, [this] {
             auto account = APPLICATION->accounts()->defaultAccount();
-            QDialog dialog(this);
-            dialog.setWindowTitle(tr("Minecraft Skin"));
-            dialog.setMinimumSize(390, 470);
-            auto layout = new QVBoxLayout(&dialog);
-            auto title = new QLabel(account ? account->displayName() : tr("No account selected"), &dialog);
-            title->setAlignment(Qt::AlignCenter);
-            layout->addWidget(title);
-            auto preview = new QLabel(&dialog);
-            preview->setAlignment(Qt::AlignCenter);
-            preview->setMinimumSize(300, 360);
-            preview->setText(account && account->hasProfile() ? tr("Loading skin preview…") : tr("Sign in to a Minecraft account to view its skin."));
-            layout->addWidget(preview, 1);
-            if (account && account->hasProfile()) {
-                auto network = new QNetworkAccessManager(&dialog);
-                const QString uuid = account->profileId();
-                const QUrl url(QString("https://crafatar.com/renders/body/%1?overlay").arg(uuid));
+            auto dialog = new QDialog(this);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setWindowTitle(tr("Volcano Skin Studio"));
+            dialog->setMinimumSize(680, 520);
+            auto root = new QVBoxLayout(dialog);
+            root->setContentsMargins(14, 14, 14, 14);
+            root->setSpacing(9);
+
+            auto heading = new QLabel(tr("SKIN STUDIO  /  BROWSE & APPLY"), dialog);
+            heading->setStyleSheet("font-size:15px;font-weight:800;letter-spacing:1px;color:#ff9a9e;");
+            root->addWidget(heading);
+            auto accountLabel = new QLabel(account && account->hasProfile()
+                ? tr("Signed in as %1").arg(account->profileName())
+                : tr("Sign in to a Microsoft Minecraft account to apply skins."), dialog);
+            root->addWidget(accountLabel);
+
+            auto search = new QLineEdit(dialog);
+            search->setPlaceholderText(tr("Search skins: hoodie, anime, creeper…"));
+            root->addWidget(search);
+            auto scroll = new QScrollArea(dialog);
+            scroll->setWidgetResizable(true);
+            auto gridHost = new QWidget(scroll);
+            auto grid = new QGridLayout(gridHost);
+            grid->setContentsMargins(6, 6, 6, 6);
+            grid->setSpacing(10);
+            scroll->setWidget(gridHost);
+            root->addWidget(scroll, 1);
+            auto attribution = new QLabel(tr("Skin catalogue by Mosaicary · Select a skin to preview and apply"), dialog);
+            attribution->setStyleSheet("color:rgba(235,225,230,170);font-size:10px;");
+            root->addWidget(attribution);
+
+            auto network = new QNetworkAccessManager(dialog);
+            auto debounce = new QTimer(dialog);
+            debounce->setSingleShot(true);
+            debounce->setInterval(350);
+            auto loadSkins = std::make_shared<std::function<void(QString)>>();
+            *loadSkins = [network, grid, gridHost, dialog, account](QString query) {
+                while (auto item = grid->takeAt(0)) {
+                    if (item->widget()) item->widget()->deleteLater();
+                    delete item;
+                }
+                auto loading = new QLabel(QObject::tr("Loading skin catalogue…"), gridHost);
+                loading->setAlignment(Qt::AlignCenter);
+                grid->addWidget(loading, 0, 0, 1, 3);
+                QUrl url("https://mosaicary.com/api/skins");
+                QUrlQuery params;
+                params.addQueryItem("size", "64");
+                params.addQueryItem("per", "36");
+                params.addQueryItem("sort", "popular");
+                if (!query.trimmed().isEmpty()) params.addQueryItem("q", query.trimmed());
+                url.setQuery(params);
                 auto reply = network->get(QNetworkRequest(url));
-                connect(reply, &QNetworkReply::finished, &dialog, [reply, preview] {
-                    QPixmap image;
-                    if (image.loadFromData(reply->readAll())) {
-                        preview->setPixmap(image.scaled(300, 390, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-                    } else {
-                        preview->setText(QObject::tr("Skin preview is unavailable. Check your connection."));
-                    }
-                    reply->deleteLater();
-                });
-            }
-            auto browse = new QPushButton(tr("Browse skins online"), &dialog);
-            layout->addWidget(browse);
-            connect(browse, &QPushButton::clicked, &dialog, [] {
-                QDesktopServices::openUrl(QUrl("https://www.minecraftskins.com/"));
+                QObject::connect(reply, &QNetworkReply::finished, dialog,
+                    [reply, grid, gridHost, network, dialog, account] {
+                        while (auto item = grid->takeAt(0)) {
+                            if (item->widget()) item->widget()->deleteLater();
+                            delete item;
+                        }
+                        if (reply->error() != QNetworkReply::NoError) {
+                            auto error = new QLabel(QObject::tr("Could not load skins. Check your connection and try again."), gridHost);
+                            error->setAlignment(Qt::AlignCenter);
+                            grid->addWidget(error, 0, 0, 1, 3);
+                            reply->deleteLater();
+                            return;
+                        }
+                        const auto document = QJsonDocument::fromJson(reply->readAll());
+                        const auto skins = document.object().value("skins").toArray();
+                        reply->deleteLater();
+                        if (skins.isEmpty()) {
+                            auto empty = new QLabel(QObject::tr("No skins found. Try another search."), gridHost);
+                            empty->setAlignment(Qt::AlignCenter);
+                            grid->addWidget(empty, 0, 0, 1, 3);
+                            return;
+                        }
+                        int index = 0;
+                        for (const auto& value : skins) {
+                            const auto skin = value.toObject();
+                            const QString name = skin.value("name").toString(QObject::tr("Unnamed skin"));
+                            const QString author = skin.value("by").toString();
+                            const QString picture = skin.value("picture").toString();
+                            const QString png = skin.value("png").toString();
+                            const QString variant = skin.value("arms").toString() == "slim" ? "slim" : "classic";
+                            auto card = new QToolButton(gridHost);
+                            card->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                            card->setText(author.isEmpty() ? name : name + "\n" + author);
+                            card->setIconSize(QSize(118, 118));
+                            card->setMinimumSize(148, 170);
+                            card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+                            card->setToolTip(name);
+                            grid->addWidget(card, index / 3, index % 3);
+                            ++index;
+                            auto imageReply = network->get(QNetworkRequest(QUrl(picture)));
+                            QObject::connect(imageReply, &QNetworkReply::finished, card, [imageReply, card] {
+                                QPixmap pixmap;
+                                if (pixmap.loadFromData(imageReply->readAll()))
+                                    card->setIcon(QIcon(pixmap));
+                                imageReply->deleteLater();
+                            });
+                            QObject::connect(card, &QToolButton::clicked, dialog,
+                                [network, dialog, account, png, variant, name] {
+                                    if (!account || !account->hasProfile() || account->accessToken().isEmpty()) {
+                                        QMessageBox::information(dialog, QObject::tr("Sign in required"),
+                                            QObject::tr("Sign in to your Microsoft Minecraft account before applying a skin."));
+                                        return;
+                                    }
+                                    auto download = network->get(QNetworkRequest(QUrl(png)));
+                                    QObject::connect(download, &QNetworkReply::finished, dialog,
+                                        [download, network, dialog, account, variant, name] {
+                                            const QByteArray skinBytes = download->readAll();
+                                            if (download->error() != QNetworkReply::NoError || skinBytes.isEmpty()) {
+                                                QMessageBox::warning(dialog, QObject::tr("Skin unavailable"),
+                                                    QObject::tr("The selected skin could not be downloaded."));
+                                                download->deleteLater();
+                                                return;
+                                            }
+                                            download->deleteLater();
+                                            auto multipart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+                                            QHttpPart filePart;
+                                            filePart.setHeader(QNetworkRequest::ContentTypeHeader, "image/png");
+                                            filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
+                                                QVariant("form-data; name=\"file\"; filename=\"volcano-skin.png\""));
+                                            filePart.setBody(skinBytes);
+                                            QHttpPart variantPart;
+                                            variantPart.setHeader(QNetworkRequest::ContentDispositionHeader,
+                                                QVariant("form-data; name=\"variant\""));
+                                            variantPart.setBody(variant.toUtf8());
+                                            multipart->append(filePart);
+                                            multipart->append(variantPart);
+                                            QNetworkRequest request(QUrl("https://api.minecraftservices.com/minecraft/profile/skins"));
+                                            request.setRawHeader("Authorization", QByteArray("Bearer ") + account->accessToken().toUtf8());
+                                            auto upload = network->post(request, multipart);
+                                            multipart->setParent(upload);
+                                            QObject::connect(upload, &QNetworkReply::finished, dialog, [upload, dialog, name] {
+                                                if (upload->error() == QNetworkReply::NoError)
+                                                    QMessageBox::information(dialog, QObject::tr("Skin applied"),
+                                                        QObject::tr("%1 is now your active Minecraft skin.").arg(name));
+                                                else
+                                                    QMessageBox::warning(dialog, QObject::tr("Could not apply skin"),
+                                                        QObject::tr("Minecraft rejected the skin upload. Your account may need to be refreshed.\n%1")
+                                                            .arg(upload->errorString()));
+                                                upload->deleteLater();
+                                            });
+                                        });
+                                });
+                        }
+                        gridHost->adjustSize();
+                    });
+            };
+            connect(search, &QLineEdit::textChanged, dialog, [debounce, loadSkins](const QString&) {
+                debounce->start();
             });
-            auto close = new QPushButton(tr("Close"), &dialog);
-            layout->addWidget(close);
-            connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
-            dialog.exec();
+            connect(debounce, &QTimer::timeout, dialog, [search, loadSkins] { (*loadSkins)(search->text()); });
+            (*loadSkins)(QString());
+            dialog->show();
         });
 
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
-        musicAction->setToolTip(tr("Open Volcano local music player"));
+        musicAction->setToolTip(tr("Listen to Spotify and YouTube Music inside Volcano"));
         ui->mainToolBar->addAction(musicAction);
         connect(musicAction, &QAction::triggered, this, [this] {
             auto dialog = new QDialog(this);
             dialog->setAttribute(Qt::WA_DeleteOnClose);
-            dialog->setWindowTitle(tr("Volcano Music Player"));
-            dialog->setMinimumSize(460, 380);
+            dialog->setWindowTitle(tr("Volcano Music"));
+            dialog->resize(900, 620);
             auto layout = new QVBoxLayout(dialog);
-            auto serviceLabel = new QLabel(tr("Stream online or keep using your local playlist."), dialog);
-            layout->addWidget(serviceLabel);
-            auto services = new QHBoxLayout();
-            auto spotify = new QPushButton(tr("Spotify"), dialog);
-            auto youtubeMusic = new QPushButton(tr("YouTube Music"), dialog);
-            services->addWidget(spotify);
-            services->addWidget(youtubeMusic);
-            layout->addLayout(services);
-            connect(spotify, &QPushButton::clicked, dialog, [] {
-                QDesktopServices::openUrl(QUrl("https://open.spotify.com/"));
-            });
-            connect(youtubeMusic, &QPushButton::clicked, dialog, [] {
-                QDesktopServices::openUrl(QUrl("https://music.youtube.com/"));
-            });
-            auto tracks = new QListWidget(dialog);
-            layout->addWidget(tracks, 1);
-            auto controls = new QHBoxLayout();
-            auto add = new QPushButton(tr("Add songs"), dialog);
-            auto previous = new QPushButton(tr("Previous"), dialog);
-            auto play = new QPushButton(tr("Play"), dialog);
-            auto next = new QPushButton(tr("Next"), dialog);
-            controls->addWidget(add);
-            controls->addWidget(previous);
-            controls->addWidget(play);
-            controls->addWidget(next);
-            layout->addLayout(controls);
-            auto volumeLabel = new QLabel(tr("Volume"), dialog);
-            auto volume = new QSlider(Qt::Horizontal, dialog);
-            volume->setRange(0, 100);
-            volume->setValue(70);
-            layout->addWidget(volumeLabel);
-            layout->addWidget(volume);
-            auto player = new QMediaPlayer(dialog);
-            auto audio = new QAudioOutput(dialog);
-            player->setAudioOutput(audio);
-            audio->setVolume(0.70);
-            auto playIndex = [tracks, player, play](int index) {
-                if (index < 0 || index >= tracks->count()) return;
-                tracks->setCurrentRow(index);
-                player->setSource(QUrl::fromLocalFile(tracks->item(index)->data(Qt::UserRole).toString()));
-                player->play();
-                play->setText(QObject::tr("Pause"));
-            };
-            connect(add, &QPushButton::clicked, dialog, [tracks, playIndex, dialog] {
-                const auto files = QFileDialog::getOpenFileNames(dialog, QObject::tr("Add music files"), QDir::homePath(),
-                    QObject::tr("Audio files (*.mp3 *.ogg *.wav *.flac *.m4a *.opus);;All files (*)"));
-                for (const auto& file : files) {
-                    auto item = new QListWidgetItem(QFileInfo(file).fileName(), tracks);
-                    item->setData(Qt::UserRole, file);
-                }
-                if (tracks->count() == files.size() && !files.isEmpty()) playIndex(0);
-            });
-            connect(play, &QPushButton::clicked, dialog, [player, play, tracks, playIndex] {
-                if (player->playbackState() == QMediaPlayer::PlayingState) {
-                    player->pause();
-                    play->setText(QObject::tr("Play"));
-                } else if (player->playbackState() == QMediaPlayer::PausedState) {
-                    player->play();
-                    play->setText(QObject::tr("Pause"));
-                } else if (tracks->count() > 0) {
-                    playIndex(qMax(0, tracks->currentRow()));
-                }
-            });
-            connect(previous, &QPushButton::clicked, dialog, [tracks, playIndex] {
-                if (tracks->count() > 0) playIndex((tracks->currentRow() - 1 + tracks->count()) % tracks->count());
-            });
-            connect(next, &QPushButton::clicked, dialog, [tracks, playIndex] {
-                if (tracks->count() > 0) playIndex((tracks->currentRow() + 1) % tracks->count());
-            });
-            connect(tracks, &QListWidget::itemDoubleClicked, dialog, [tracks, playIndex](QListWidgetItem* item) {
-                playIndex(tracks->row(item));
-            });
-            connect(player, &QMediaPlayer::mediaStatusChanged, dialog, [tracks, playIndex](QMediaPlayer::MediaStatus status) {
-                if (status == QMediaPlayer::EndOfMedia && tracks->count() > 0)
-                    playIndex((tracks->currentRow() + 1) % tracks->count());
-            });
-            connect(volume, &QSlider::valueChanged, dialog, [audio](int value) { audio->setVolume(value / 100.0); });
+            layout->setContentsMargins(10, 10, 10, 10);
+            layout->setSpacing(8);
+            auto tabs = new QTabWidget(dialog);
+            auto spotify = new QWebEngineView(tabs);
+            spotify->setUrl(QUrl("https://open.spotify.com/"));
+            tabs->addTab(spotify, tr("Spotify"));
+            auto youtubeMusic = new QWebEngineView(tabs);
+            youtubeMusic->setUrl(QUrl("https://music.youtube.com/"));
+            tabs->addTab(youtubeMusic, tr("YouTube Music"));
+            layout->addWidget(tabs, 1);
+            auto note = new QLabel(tr("Music services run in this window. Sign in using the service's own page."), dialog);
+            note->setStyleSheet("color:rgba(235,225,230,170);font-size:10px;");
+            layout->addWidget(note);
             dialog->show();
         });
     }
