@@ -391,6 +391,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 ? tr("Signed in as %1").arg(account->profileName())
                 : tr("Sign in to a Microsoft Minecraft account to apply skins."), dialog);
             root->addWidget(accountLabel);
+            auto currentSkin = new QLabel(dialog);
+            currentSkin->setAlignment(Qt::AlignCenter);
+            currentSkin->setMinimumHeight(112);
+            currentSkin->setMaximumHeight(126);
+            currentSkin->setText(account && account->hasProfile()
+                ? tr("Loading current skin preview…")
+                : tr("Current skin preview appears here after sign-in."));
+            root->addWidget(currentSkin);
 
             auto search = new QLineEdit(dialog);
             search->setPlaceholderText(tr("Search skins: hoodie, anime, creeper…"));
@@ -408,6 +416,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             root->addWidget(attribution);
 
             auto network = new QNetworkAccessManager(dialog);
+            if (account && account->hasProfile()) {
+                const QUrl currentUrl(QString("https://crafatar.com/renders/body/%1?overlay").arg(account->profileId()));
+                auto currentReply = network->get(QNetworkRequest(currentUrl));
+                connect(currentReply, &QNetworkReply::finished, dialog, [currentReply, currentSkin] {
+                    QPixmap image;
+                    if (image.loadFromData(currentReply->readAll()))
+                        currentSkin->setPixmap(image.scaled(92, 118, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+                    else
+                        currentSkin->setText(QObject::tr("Current skin preview unavailable."));
+                    currentReply->deleteLater();
+                });
+            }
             auto debounce = new QTimer(dialog);
             debounce->setSingleShot(true);
             debounce->setInterval(350);
