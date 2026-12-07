@@ -62,6 +62,10 @@
 #include <QButtonGroup>
 #include <QFileDialog>
 #include <QHBoxLayout>
+#include <QGridLayout>
+#include <QScrollArea>
+#include <QLineEdit>
+#include <QTabWidget>
 #include <QVBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
