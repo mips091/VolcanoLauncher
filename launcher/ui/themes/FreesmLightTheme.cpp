@@ -83,19 +83,49 @@ bool FreesmLightTheme::hasStyleSheet()
 
 QString FreesmLightTheme::appStyleSheet()
 {
-    return QStringLiteral(R"VOLCANO(QFrame#volcanoHero{background:palette(base);border:0;border-bottom:1px solid palette(mid)} QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:palette(text)} QLabel#volcanoBrandSubtitle{font-size:9pt;color:palette(mid)} QLabel#volcanoBrandTag{color:#f0713d;background:rgba(240,113,61,0.12);border:1px solid rgba(240,113,61,0.35);border-radius:10px;padding:7px 12px;font-size:8pt;font-weight:700} QMainWindow,QDialog,QWizard,QDockWidget{background:#f3f5f7} QWidget{color:#202832;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
-QMenuBar{background:#ffffff;border-bottom:1px solid #dce2e8;padding:5px 8px} QMenuBar::item{padding:7px 11px;border-radius:7px} QMenuBar::item:selected{background:#fff0e8;color:#bd4e24}
-QMenu{background:#f8fafb;border:1px solid #d4dce4;padding:6px;border-radius:10px} QMenu::item{padding:8px 28px 8px 12px;border-radius:6px} QMenu::item:selected{background:#ffede3;color:#bd4e24}
-QToolBar{background:#ffffff;border:0;border-bottom:1px solid #dce2e8;spacing:7px;padding:9px 12px} QToolBar::separator{background:#d4dce4;width:1px;height:22px;margin:4px 7px}
-QToolButton{background:transparent;border:1px solid transparent;border-radius:8px;padding:8px 11px;color:#303b47} QToolButton:hover{background:#f0f3f6;border-color:#d7dfe7} QToolButton:pressed,QToolButton:checked,QToolButton:on{background:#3a2a25;border-color:#8b4a31;color:#a93f1b}
-QPushButton{background:#ffffff;border:1px solid #d4dce4;border-radius:8px;padding:8px 16px;color:#26313d} QPushButton:hover{background:#303c49;border-color:#e9784a} QPushButton:default{background:#e96532;border-color:#d95220;color:#17191d;font-weight:700}
-QLineEdit,QPlainTextEdit,QTextEdit,QSpinBox,QDoubleSpinBox,QComboBox,QDateEdit,QTimeEdit{background:#ffffff;border:1px solid #d4dce4;border-radius:7px;padding:7px 9px;selection-background-color:#e96532;selection-color:#f3f5f7} QLineEdit:focus,QPlainTextEdit:focus,QTextEdit:focus,QSpinBox:focus,QComboBox:focus{border:1px solid #e96532}
-QGroupBox{border:1px solid #dce2e8;border-radius:10px;margin-top:18px;padding:14px 10px 10px;background:#ffffff} QGroupBox::title{subcontrol-origin:margin;left:12px;padding:0 7px;color:#bd4e24;font-weight:700}
-QTabWidget::pane{border:1px solid #dce2e8;border-radius:9px;background:#ffffff} QTabBar::tab{background:#f1f3f5;border:1px solid #dce2e8;padding:9px 15px;margin-right:4px;border-top-left-radius:7px;border-top-right-radius:7px} QTabBar::tab:selected{background:#dce2e8;color:#a93f1b;border-bottom-color:#e96532}
-QListView,QTreeView,QTableView{background:#ffffff;alternate-background-color:#f8fafb;border:1px solid #2c3540;border-radius:9px;outline:0;gridline-color:#2b3540} QListView::item,QTreeView::item,QTableView::item{padding:7px;border-radius:5px} QListView::item:hover,QTreeView::item:hover,QTableView::item:hover{background:#252f3b} QListView::item:selected,QTreeView::item:selected,QTableView::item:selected{background:#ffede3;color:#8f3517}
-QHeaderView::section{background:#f1f3f5;color:#4a5663;border:0;border-bottom:1px solid #d4dce4;padding:8px;font-weight:700} QStatusBar{background:#ffffff;border-top:1px solid #dce2e8;color:#66727e} QProgressBar{background:#f1f3f5;border:1px solid #d4dce4;border-radius:6px;text-align:center;min-height:13px} QProgressBar::chunk{background:#e96532;border-radius:5px}
-QScrollBar:vertical{background:transparent;width:10px;margin:2px} QScrollBar::handle:vertical{background:#c3cbd4;border-radius:4px;min-height:28px} QScrollBar::handle:vertical:hover{background:#e96532} QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}
-QScrollBar:horizontal{background:transparent;height:10px;margin:2px} QScrollBar::handle:horizontal{background:#c3cbd4;border-radius:4px;min-width:28px} QScrollBar::handle:horizontal:hover{background:#e96532} QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal{width:0} QToolTip{background:#ffffff;color:#f3f5f8;border:1px solid #c3cbd4;padding:6px;border-radius:5px})VOLCANO");
+    return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:#e9eef4}
+QWidget{color:#263443;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:10pt}
+QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,238),stop:0.58 rgba(239,244,249,230),stop:1 rgba(255,232,218,220));border:1px solid rgba(255,255,255,220);border-radius:18px;margin:12px 14px 8px}
+QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:#263443}
+QLabel#volcanoBrandSubtitle{font-size:9pt;color:#69798a}
+QLabel#volcanoBrandTag{color:#b94d25;background:rgba(240,113,61,24);border:1px solid rgba(220,103,54,65);border-radius:12px;padding:8px 13px;font-size:8pt;font-weight:700}
+QMenuBar{background:rgba(255,255,255,225);border-bottom:1px solid rgba(255,255,255,180);padding:6px 10px}
+QMenuBar::item{padding:8px 12px;border-radius:9px} QMenuBar::item:selected{background:rgba(230,101,50,22);color:#a94420}
+QMenu{background:rgba(250,252,255,248);border:1px solid rgba(255,255,255,220);padding:7px;border-radius:13px}
+QMenu::item{padding:9px 28px 9px 13px;border-radius:8px} QMenu::item:selected{background:rgba(230,101,50,25);color:#a94420}
+QToolBar{background:rgba(255,255,255,220);border:0;border-bottom:1px solid rgba(255,255,255,190);spacing:8px;padding:10px 14px}
+QToolBar::separator{background:rgba(75,91,108,45);width:1px;height:22px;margin:4px 8px}
+QToolButton{background:rgba(255,255,255,80);border:1px solid rgba(255,255,255,160);border-radius:11px;padding:9px 12px;color:#344454}
+QToolButton:hover{background:rgba(255,255,255,220);border-color:#e8a07c;color:#a94420}
+QToolButton:pressed,QToolButton:checked,QToolButton:on{background:rgba(230,101,50,32);border-color:rgba(210,91,43,100);color:#a94420}
+QPushButton{background:rgba(255,255,255,205);border:1px solid rgba(165,180,195,110);border-radius:11px;padding:9px 17px;color:#263443}
+QPushButton:hover{background:#fff;border-color:#e9784a}
+QPushButton:pressed{background:rgba(230,101,50,30);padding-top:10px;padding-bottom:8px}
+QPushButton:default{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff9a65,stop:1 #e85f2e);border-color:#ffb184;color:#211710;font-weight:800}
+QLineEdit,QPlainTextEdit,QTextEdit,QSpinBox,QDoubleSpinBox,QComboBox,QDateEdit,QTimeEdit{background:rgba(255,255,255,220);border:1px solid rgba(165,180,195,115);border-radius:10px;padding:8px 10px;selection-background-color:#e96532;selection-color:#fff}
+QLineEdit:focus,QPlainTextEdit:focus,QTextEdit:focus,QSpinBox:focus,QComboBox:focus{border:1px solid #e96532;background:#fff}
+QGroupBox{border:1px solid rgba(165,180,195,100);border-radius:14px;margin-top:18px;padding:15px 11px 11px;background:rgba(255,255,255,135)}
+QGroupBox::title{subcontrol-origin:margin;left:13px;padding:0 8px;color:#b94d25;font-weight:700}
+QTabWidget::pane{border:1px solid rgba(165,180,195,100);border-radius:12px;background:rgba(255,255,255,165)}
+QTabBar::tab{background:rgba(255,255,255,125);border:1px solid rgba(165,180,195,65);padding:10px 16px;margin-right:4px;border-top-left-radius:9px;border-top-right-radius:9px}
+QTabBar::tab:selected{background:rgba(230,101,50,25);color:#a94420;border-bottom-color:#e96532}
+QListView,QTreeView,QTableView{background:rgba(255,255,255,210);alternate-background-color:rgba(240,245,249,180);border:1px solid rgba(165,180,195,105);border-radius:12px;outline:0;gridline-color:rgba(120,140,160,45)}
+QListView::item,QTreeView::item,QTableView::item{padding:8px;border-radius:7px}
+QListView::item:hover,QTreeView::item:hover,QTableView::item:hover{background:rgba(230,101,50,18)}
+QListView::item:selected,QTreeView::item:selected,QTableView::item:selected{background:rgba(230,101,50,32);color:#873b1d}
+QHeaderView::section{background:rgba(238,243,248,220);color:#4a5968;border:0;border-bottom:1px solid rgba(165,180,195,90);padding:9px;font-weight:700}
+QStatusBar{background:rgba(255,255,255,220);border-top:1px solid rgba(255,255,255,180);color:#66727e}
+QProgressBar{background:rgba(255,255,255,150);border:1px solid rgba(165,180,195,100);border-radius:7px;text-align:center;min-height:14px}
+QProgressBar::chunk{background:#e96532;border-radius:6px}
+QScrollBar:vertical{background:transparent;width:10px;margin:2px}
+QScrollBar::handle:vertical{background:rgba(100,120,140,90);border-radius:5px;min-height:28px}
+QScrollBar::handle:vertical:hover{background:#e96532}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}
+QScrollBar:horizontal{background:transparent;height:10px;margin:2px}
+QScrollBar::handle:horizontal{background:rgba(100,120,140,90);border-radius:5px;min-width:28px}
+QScrollBar::handle:horizontal:hover{background:#e96532}
+QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal{width:0}
+QToolTip{background:rgba(255,255,255,245);color:#344454;border:1px solid rgba(165,180,195,125);padding:7px;border-radius:8px})VOLCANO");
 }
 QString FreesmLightTheme::tooltip()
 {
