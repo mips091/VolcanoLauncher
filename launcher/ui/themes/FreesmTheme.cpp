@@ -84,7 +84,7 @@ bool FreesmTheme::hasStyleSheet()
 QString FreesmTheme::appStyleSheet()
 {
     return QStringLiteral(R"VOLCANO(QMainWindow,QDialog,QWizard,QDockWidget{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #100b12,stop:0.28 #260b16,stop:0.56 #4a101d,stop:0.78 #781b29,stop:1 #b72b3c)}
-QWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
+QWidget#centralWidget{border-image:url(:/backgrounds/volcano-wave.svg) 0 0 0 0 stretch stretch}\nQWidget#centralWidget QTreeView,QWidget#centralWidget QListView{background:transparent;border:0}
 QWidget{color:#eaf0f7;font-family:"Inter","Noto Sans","Segoe UI",sans-serif;font-size:9pt}
 QFrame#volcanoHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,42),stop:0.22 rgba(255,255,255,18),stop:0.58 rgba(70,34,43,145),stop:1 rgba(156,39,42,105));border:1px solid rgba(255,255,255,78);border-top:1px solid rgba(255,255,255,125);border-radius:16px;margin:7px 9px 5px}
 QLabel#volcanoBrandTitle{font-size:15pt;font-weight:800;letter-spacing:1px;color:#fff4ec}
