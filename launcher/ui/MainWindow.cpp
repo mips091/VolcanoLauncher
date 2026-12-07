@@ -156,6 +156,7 @@ public:
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
+            m_scale = 1.0 + (qAbs(m_angle) / 2.6) * 0.018;
             update();
         });
     }
