@@ -757,7 +757,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
             ui->centralWidget->setStyleSheet(
-                QStringLiteral("QWidget#centralWidget{border-image:url(\\\"%1\\\") 0 0 0 0 stretch stretch;}").arg(encoded));
+                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
         };
         connect(wallpaperAction, &QAction::triggered, this, [this, applyWallpaper] {
             auto* dialog = new QDialog(this);
