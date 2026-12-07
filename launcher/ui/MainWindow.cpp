@@ -1101,38 +1101,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         contentRow->addWidget(tools);
 
-        auto* dock = new QFrame(shell);
-        dock->setObjectName(QStringLiteral("volcanoGlassDock"));
-        auto* dockLayout = new QHBoxLayout(dock);
-        dockLayout->setContentsMargins(18, 10, 18, 10);
-        dockLayout->setSpacing(10);
-        auto* dockIcon = new QLabel(dock);
-        dockIcon->setPixmap(APPLICATION->logo().pixmap(32, 32));
-        auto* dockText = new QVBoxLayout();
-        dockText->setSpacing(1);
-        auto* dockTitle = new QLabel(tr("VOLCANO LAUNCHER"), dock);
-        dockTitle->setObjectName(QStringLiteral("volcanoGlassDockTitle"));
-        auto* dockSubtitle = new QLabel(tr("Select an instance and press Launch"), dock);
-        dockSubtitle->setObjectName(QStringLiteral("volcanoGlassHint"));
-        dockText->addWidget(dockTitle);
-        dockText->addWidget(dockSubtitle);
-        dockLayout->addWidget(dockIcon);
-        dockLayout->addLayout(dockText);
-        dockLayout->addStretch(1);
-        auto addDockAction = [dock, dockLayout](QAction* action) {
-            auto* button = new QToolButton(dock);
-            button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonIconOnly);
-            button->setIconSize(QSize(19, 19));
-            button->setMinimumSize(38, 38);
-            button->setObjectName(QStringLiteral("volcanoGlassDockButton"));
-            dockLayout->addWidget(button);
-        };
-        addDockAction(ui->actionLaunchInstance);
-        addDockAction(ui->actionKillInstance);
-        addDockAction(ui->actionEditInstance);
-        if (musicActionRef) addDockAction(musicActionRef);
-        shellLayout->addWidget(dock);
+        // Bottom-right glass player/action dock removed for a cleaner layout.
 
         ui->horizontalLayout->setContentsMargins(18, 16, 18, 14);
         ui->horizontalLayout->setSpacing(0);
