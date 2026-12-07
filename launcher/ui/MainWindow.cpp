@@ -721,9 +721,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             layout->setContentsMargins(10, 10, 10, 10);
             layout->setSpacing(8);
             auto tabs = new QTabWidget(dialog);
-            auto profile = new QWebEngineProfile(dialog);
-            profile->setHttpCacheType(QWebEngineProfile::MemoryHttpCache);
-            profile->setPersistentCookiesPolicy(QWebEngineProfile::NoPersistentCookies);
+            const QString webData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/web-profile";
+            QDir().mkpath(webData);
+            auto profile = new QWebEngineProfile(QStringLiteral("VolcanoWeb"), dialog);
+            profile->setPersistentStoragePath(webData);
+            profile->setCachePath(webData + "/cache");
+            profile->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
+            profile->setPersistentCookiesPolicy(QWebEngineProfile::AllowPersistentCookies);
             auto adFilter = new VolcanoAdFilter(profile);
             profile->setRequestInterceptor(adFilter);
             auto makeWebPage = [profile](QWidget* host, QVBoxLayout* box, const QUrl& url) {
