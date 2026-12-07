@@ -440,6 +440,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     // Volcano skin studio and embedded music services.
     {
         auto skinAction = new QAction(QIcon::fromTheme("user-identity"), tr("Skins"), this);
+        skinAction->setObjectName(QStringLiteral("volcanoSkinAction"));
         skinAction->setToolTip(tr("Preview and change your Minecraft skin"));
         ui->mainToolBar->addAction(skinAction);
         connect(skinAction, &QAction::triggered, this, [this] {
@@ -673,6 +674,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         });
 
         auto wallpaperAction = new QAction(QIcon::fromTheme("preferences-desktop-wallpaper"), tr("Wallpaper"), this);
+        wallpaperAction->setObjectName(QStringLiteral("volcanoWallpaperAction"));
         wallpaperAction->setToolTip(tr("Choose a Volcano wallpaper or a local image"));
         ui->mainToolBar->addAction(wallpaperAction);
         connect(wallpaperAction, &QAction::triggered, this, [this] {
@@ -710,6 +712,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
 
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
+        musicAction->setObjectName(QStringLiteral("volcanoMusicAction"));
         musicAction->setToolTip(tr("Listen to Spotify and YouTube Music inside Volcano"));
         ui->mainToolBar->addAction(musicAction);
         connect(musicAction, &QAction::triggered, this, [this] {
@@ -920,64 +923,129 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        // Volcano identity header above the instance library.
-        auto brandHeader = new QFrame(ui->centralWidget);
-        brandHeader->setObjectName(QStringLiteral("volcanoHero"));
-        brandHeader->setMinimumHeight(44);
-        brandHeader->setMaximumHeight(48);
+        // Volcano dashboard shell: compact navigation, content canvas and the
+        // existing instance action rail. The underlying instance model/view is
+        // retained so all launcher operations continue to work.
+        ui->horizontalLayout->setContentsMargins(12, 10, 12, 8);
+        ui->horizontalLayout->setSpacing(10);
+        ui->mainToolBar->hide();
+        ui->menuBar->hide();
+        ui->newsToolBar->hide();
 
-        auto brandLayout = new QHBoxLayout(brandHeader);
-        brandLayout->setContentsMargins(9, 4, 9, 4);
-        brandLayout->setSpacing(7);
+        auto sidebar = new QFrame(ui->centralWidget);
+        sidebar->setObjectName(QStringLiteral("volcanoSidebar"));
+        sidebar->setMinimumWidth(166);
+        sidebar->setMaximumWidth(184);
+        auto sidebarLayout = new QVBoxLayout(sidebar);
+        sidebarLayout->setContentsMargins(12, 14, 12, 12);
+        sidebarLayout->setSpacing(7);
 
-        auto brandMark = new QLabel(brandHeader);
-        brandMark->setObjectName(QStringLiteral("volcanoBrandMark"));
-        brandMark->setPixmap(APPLICATION->logo().pixmap(28, 28));
+        auto brandRow = new QHBoxLayout();
+        brandRow->setSpacing(8);
+        auto brandMark = new QLabel(sidebar);
+        brandMark->setPixmap(APPLICATION->logo().pixmap(30, 30));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
-        // Keep the animated effect on the brand mark only. Applying a graphics
-        // effect to every toolbar button forces extra off-screen painting.
-        // Hover feedback for controls is handled by the lightweight theme stylesheet.
-        brandLayout->addWidget(brandMark);
+        auto brandName = new QLabel(QStringLiteral("VOLCANO"), sidebar);
+        brandName->setObjectName(QStringLiteral("volcanoBrandTitle"));
+        brandName->setStyleSheet("font-size:13pt;font-weight:900;letter-spacing:1px;");
+        brandRow->addWidget(brandMark);
+        brandRow->addWidget(brandName);
+        brandRow->addStretch(1);
+        sidebarLayout->addLayout(brandRow);
 
-        auto brandCopy = new QVBoxLayout();
-        brandCopy->setContentsMargins(0, 0, 0, 0);
-        brandCopy->setSpacing(2);
+        auto sideCaption = new QLabel(tr("MINECRAFT LAUNCHER"), sidebar);
+        sideCaption->setObjectName(QStringLiteral("volcanoSideCaption"));
+        sidebarLayout->addWidget(sideCaption);
+        sidebarLayout->addSpacing(12);
 
-        auto brandTitle = new QLabel(tr("VOLCANO LAUNCHER"), brandHeader);
-        brandTitle->setObjectName(QStringLiteral("volcanoBrandTitle"));
-        brandTitle->setStyleSheet("font-size:12pt;");
-        auto brandSubtitle = new QLabel(tr("Your Minecraft worlds. One place to launch."), brandHeader);
-        brandSubtitle->setObjectName(QStringLiteral("volcanoBrandSubtitle"));
-        brandCopy->addWidget(brandTitle);
-        brandCopy->addWidget(brandSubtitle);
-        brandLayout->addLayout(brandCopy);
-        brandLayout->addStretch(1);
+        auto addNavAction = [sidebar, sidebarLayout](QAction* action, bool selected = false) {
+            auto button = new QToolButton(sidebar);
+            button->setDefaultAction(action);
+            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            button->setMinimumHeight(34);
+            button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            button->setProperty("volcanoNavItem", true);
+            if (selected) button->setProperty("selected", true);
+            sidebarLayout->addWidget(button);
+            return button;
+        };
+        addNavAction(ui->actionAddInstance, true);
+        addNavAction(ui->actionFoldersButton);
+        addNavAction(ui->actionSettings);
+        addNavAction(ui->actionHelpButton);
+        addNavAction(ui->actionAccountsButton);
+        sidebarLayout->addSpacing(10);
 
-        auto brandTag = new QLabel(tr("MINECRAFT  /  JAVA EDITION"), brandHeader);
-        brandTag->setObjectName(QStringLiteral("volcanoBrandTag"));
-        brandTag->setStyleSheet("padding:5px 9px;font-size:7pt;");
-        brandLayout->addWidget(brandTag);
+        auto sectionLabel = new QLabel(tr("YOUR SPACE"), sidebar);
+        sectionLabel->setObjectName(QStringLiteral("volcanoSideCaption"));
+        sidebarLayout->addWidget(sectionLabel);
+        auto skinActionRef = findChild<QAction*>(QStringLiteral("volcanoSkinAction"));
+        auto musicActionRef = findChild<QAction*>(QStringLiteral("volcanoMusicAction"));
+        auto wallpaperActionRef = findChild<QAction*>(QStringLiteral("volcanoWallpaperAction"));
+        if (skinActionRef) addNavAction(skinActionRef);
+        if (musicActionRef) addNavAction(musicActionRef);
+        if (wallpaperActionRef) addNavAction(wallpaperActionRef);
+        sidebarLayout->addStretch(1);
 
-        ui->horizontalLayout->setContentsMargins(6, 4, 6, 4);
-        ui->horizontalLayout->setSpacing(4);
-        ui->mainToolBar->setIconSize(QSize(14, 14));
-        QTimer::singleShot(0, this, [this] {
-            for (auto* button : ui->mainToolBar->findChildren<QToolButton*>()) {
-                if (!button->property("volcanoHoverMotion").toBool()) {
-                    new VolcanoHoverAnimator(button);
-                    button->setProperty("volcanoHoverMotion", true);
-                }
-            }
-        });
-        ui->mainToolBar->setContentsMargins(3, 2, 3, 2);
-        ui->mainToolBar->setStyleSheet("QToolButton{padding:3px 5px;min-height:24px;}");
-        ui->instanceToolBar->setIconSize(QSize(13, 13));
-        ui->instanceToolBar->setMinimumWidth(138);
-        ui->instanceToolBar->setMaximumWidth(154);
-        ui->instanceToolBar->setStyleSheet("QToolButton{padding:3px 5px;}");
-        ui->statusBar->setMinimumHeight(26);
-        ui->horizontalLayout->addWidget(brandHeader);
-        ui->horizontalLayout->addWidget(view, 1);
+        auto footer = new QLabel(tr("VOLCANO  •  JAVA EDITION"), sidebar);
+        footer->setObjectName(QStringLiteral("volcanoSideFooter"));
+        footer->setWordWrap(true);
+        sidebarLayout->addWidget(footer);
+
+        auto dashboard = new QFrame(ui->centralWidget);
+        dashboard->setObjectName(QStringLiteral("volcanoDashboard"));
+        auto dashboardLayout = new QVBoxLayout(dashboard);
+        dashboardLayout->setContentsMargins(16, 14, 16, 10);
+        dashboardLayout->setSpacing(10);
+
+        auto headingRow = new QHBoxLayout();
+        auto headingCopy = new QVBoxLayout();
+        headingCopy->setSpacing(2);
+        auto heading = new QLabel(tr("Your Minecraft Library"), dashboard);
+        heading->setObjectName(QStringLiteral("volcanoDashboardTitle"));
+        auto subheading = new QLabel(tr("All your instances, modpacks and worlds in one place."), dashboard);
+        subheading->setObjectName(QStringLiteral("volcanoDashboardSubtitle"));
+        headingCopy->addWidget(heading);
+        headingCopy->addWidget(subheading);
+        headingRow->addLayout(headingCopy);
+        headingRow->addStretch(1);
+        auto addButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), dashboard);
+        addButton->setObjectName(QStringLiteral("volcanoPrimaryButton"));
+        addButton->setMinimumHeight(34);
+        connect(addButton, &QPushButton::clicked, ui->actionAddInstance, &QAction::trigger);
+        headingRow->addWidget(addButton);
+        dashboardLayout->addLayout(headingRow);
+
+        auto quickRow = new QHBoxLayout();
+        quickRow->setSpacing(8);
+        auto makeQuickCard = [dashboard, quickRow](const QString& title, const QString& detail,
+                                                   const QString& icon, QAction* action) {
+            auto card = new QToolButton(dashboard);
+            card->setObjectName(QStringLiteral("volcanoQuickCard"));
+            card->setText(title + "\\n" + detail);
+            card->setIcon(QIcon::fromTheme(icon));
+            card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            card->setMinimumHeight(52);
+            card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
+            quickRow->addWidget(card);
+        };
+        makeQuickCard(tr("Skins"), tr("Browse and manage"), "user-identity", skinActionRef);
+        makeQuickCard(tr("Music & video"), tr("Listen and learn"), "audio-headphones", musicActionRef);
+        makeQuickCard(tr("Wallpaper"), tr("Personalize Volcano"), "preferences-desktop-wallpaper", wallpaperActionRef);
+        dashboardLayout->addLayout(quickRow);
+
+        view->setObjectName(QStringLiteral("volcanoInstanceLibrary"));
+        view->setMinimumWidth(280);
+        dashboardLayout->addWidget(view, 1);
+
+        ui->horizontalLayout->addWidget(sidebar);
+        ui->horizontalLayout->addWidget(dashboard, 1);
+        ui->instanceToolBar->setIconSize(QSize(15, 15));
+        ui->instanceToolBar->setMinimumWidth(148);
+        ui->instanceToolBar->setMaximumWidth(166);
+        ui->instanceToolBar->setStyleSheet("QToolButton{padding:5px 7px;min-height:27px;}");
+        ui->statusBar->setMinimumHeight(25);
     }
     // The cat background
     {
