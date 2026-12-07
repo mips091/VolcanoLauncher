@@ -25,8 +25,9 @@ if command -v "inkscape" && command -v "icotool" && command -v "oxipng"; then
     svg2png ${LAUNCHER_APPID}.svg "$d/${LAUNCHER_APP_BINARY_NAME}_256.png" 256 256
 
     oxipng --opt max --strip all --alpha --interlace 0 "$d/${LAUNCHER_APP_BINARY_NAME}_"*".png"
+    cp "$d/${LAUNCHER_APP_BINARY_NAME}_256.png" "${LAUNCHER_APPID}_256.png"
 
-    rm ${LAUNCHER_APP_BINARY_NAME}.ico && icotool -o ${LAUNCHER_APP_BINARY_NAME}.ico -c \
+    rm -f ${LAUNCHER_APP_BINARY_NAME}.ico && icotool -o ${LAUNCHER_APP_BINARY_NAME}.ico -c \
         "$d/${LAUNCHER_APP_BINARY_NAME}_256.png"  \
         "$d/${LAUNCHER_APP_BINARY_NAME}_128.png"  \
         "$d/${LAUNCHER_APP_BINARY_NAME}_64.png"   \
