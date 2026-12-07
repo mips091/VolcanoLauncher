@@ -1,7 +1,7 @@
 #!/bin/bash
 
-LAUNCHER_APPID="org.freesmlauncher.FreesmLauncher"
-LAUNCHER_APP_BINARY_NAME="freesmlauncher"
+LAUNCHER_APPID="org.volcanolauncher.VolcanoLauncher"
+LAUNCHER_APP_BINARY_NAME="volcanolauncher"
 
 svg2png() {
     input_file="$1"
