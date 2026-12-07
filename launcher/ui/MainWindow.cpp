@@ -1052,7 +1052,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->newsToolBar->hide();
         ui->instanceToolBar->hide();
 
-        // Remove leftover Designer placeholders/spacers before installing the custom workspace.\n        // They otherwise reserve geometry and appear as empty dock regions.\n        while (QLayoutItem* item = ui->horizontalLayout->takeAt(0)) {\n            if (QWidget* widget = item->widget()) {\n                widget->hide();\n                widget->setParent(ui->centralWidget);\n            }\n            delete item;\n        }\n\n        auto* shell = new QFrame(ui->centralWidget);
+        // Remove leftover Designer placeholders/spacers before installing the custom workspace.
+        // They otherwise reserve geometry and appear as empty dock regions.
+        while (QLayoutItem* item = ui->horizontalLayout->takeAt(0)) {
+            if (QWidget* widget = item->widget()) {
+                widget->hide();
+                widget->setParent(ui->centralWidget);
+            }
+            delete item;
+        }
+
+        auto* shell = new QFrame(ui->centralWidget);
         shell->setObjectName(QStringLiteral("volcanoGlassShell"));
         shell->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         // iOS 27-inspired Liquid Glass: diffused tinted surfaces, darker glass
