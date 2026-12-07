@@ -811,12 +811,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                         card->setIcon(QIcon(preview.scaled(QSize(236, 132), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation)));
                     previewReply->deleteLater();
                 });
-                connect(card, &QToolButton::clicked, dialog, [network, imageUrl, names, i, saveAndApply = saveAndApply] {
+                connect(card, &QToolButton::clicked, dialog, [network, imageUrl, i, dialog, saveAndApply = saveAndApply] {
                     auto* download = network->get(QNetworkRequest(imageUrl));
-                    QObject::connect(download, &QNetworkReply::finished, download, [download, saveAndApply, names, i] {
+                    QObject::connect(download, &QNetworkReply::finished, dialog, [download, dialog, saveAndApply, i] {
                         const QByteArray bytes = download->readAll();
                         if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
-                            QMessageBox::warning(nullptr, QObject::tr("Wallpaper"), QObject::tr("Could not download this wallpaper."));
+                            QMessageBox::warning(dialog, QObject::tr("Wallpaper"), QObject::tr("Could not download this wallpaper."));
                         } else {
                             saveAndApply(bytes, QStringLiteral("volcano-") + QString::number(i + 1));
                         }
@@ -1152,8 +1152,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 text-align: left;
                 padding: 13px 15px;
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 rgba(255, 255, 255, 49),
-                    stop:1 rgba(255, 255, 255, 19));
+                    stop:0 rgba(255, 255, 255, 78),
+                    stop:0.42 rgba(226, 91, 151, 54),
+                    stop:1 rgba(119, 75, 181, 48));
                 border: 1px solid rgba(255, 255, 255, 82);
                 border-top: 1px solid rgba(255, 255, 255, 145);
                 border-radius: 20px;
