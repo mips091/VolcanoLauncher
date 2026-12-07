@@ -465,7 +465,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             root->setSpacing(6);
 
             auto heading = new QLabel(tr("SKIN STUDIO  /  BROWSE & APPLY"), dialog);
-            heading->setStyleSheet("font-size:15px;font-weight:800;letter-spacing:1px;color:#ff9a9e;");
+            heading->setStyleSheet("font-size:15px;font-weight:800;letter-spacing:1px;color:#ff777f;");
             root->addWidget(heading);
             auto accountLabel = new QLabel(tr("Browse skins, import PNG files, and keep a local skin library. Microsoft upload is optional."), dialog);
             root->addWidget(accountLabel);
@@ -801,7 +801,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 card->setIconSize(QSize(236, 132));
                 card->setFixedSize(254, 174);
                 card->setCursor(Qt::PointingHandCursor);
-                card->setStyleSheet("QToolButton{color:white;font-weight:800;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,42),stop:1 rgba(190,65,130,35));border:1px solid rgba(255,255,255,80);border-top:1px solid rgba(255,255,255,150);border-radius:16px;padding:7px;} QToolButton:hover{background:rgba(230,90,150,95);border:1px solid rgba(255,255,255,190);}");
+                card->setStyleSheet("QToolButton{color:white;font-weight:800;background:rgba(255,255,255,24);border:1px solid rgba(255,255,255,95);border-top:1px solid rgba(255,255,255,205);border-radius:16px;padding:7px;} QToolButton:hover{background:rgba(220,35,55,110);border:1px solid rgba(255,255,255,210);}");
                 grid->addWidget(card, i / 3, i % 3);
                 const QUrl imageUrl(urls.at(i));
                 auto* previewReply = network->get(QNetworkRequest(imageUrl));
@@ -1068,132 +1068,103 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // iOS 27-inspired Liquid Glass: diffused tinted surfaces, darker glass
         // edges and restrained specular highlights. Qt stylesheets cannot do
         // true live refraction, so keep the material lightweight and readable.
+        // Frosted crimson glass: keep the material translucent so the wallpaper and
+        // layered light behind it remain visible instead of painting opaque gradients.
+        ui->centralWidget->setStyleSheet(QStringLiteral(R"(
+            QWidget#centralWidget {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #3a1019, stop:0.42 #170d13, stop:1 #090a10);
+            }
+        )"));
+        shell->setAttribute(Qt::WA_TranslucentBackground, true);
         shell->setStyleSheet(QStringLiteral(R"(
             QFrame#volcanoGlassShell {
-                color: #fff7fb;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(43, 18, 43, 246),
-                    stop:0.48 rgba(27, 18, 39, 242),
-                    stop:1 rgba(17, 18, 34, 248));
-                border: 1px solid rgba(255, 255, 255, 74);
-                border-top: 1px solid rgba(255, 255, 255, 150);
-                border-radius: 26px;
+                color: #fff8f7;
+                background: rgba(38, 12, 18, 172);
+                border: 1px solid rgba(255, 255, 255, 92);
+                border-top: 1px solid rgba(255, 255, 255, 190);
+                border-left: 1px solid rgba(255, 225, 225, 120);
+                border-radius: 28px;
             }
             QFrame#volcanoGlassSidebar {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(255, 255, 255, 28),
-                    stop:1 rgba(255, 255, 255, 12));
-                border: 1px solid rgba(255, 255, 255, 42);
-                border-top: 1px solid rgba(255, 255, 255, 100);
-                border-radius: 22px;
+                    stop:0 rgba(255, 255, 255, 48),
+                    stop:0.18 rgba(255, 255, 255, 24),
+                    stop:1 rgba(255, 255, 255, 10));
+                border: 1px solid rgba(255, 255, 255, 72);
+                border-top: 1px solid rgba(255, 255, 255, 150);
+                border-right: 1px solid rgba(255, 190, 190, 62);
+                border-radius: 24px;
             }
             QLabel#volcanoGlassBrand {
-                color: #fffaff;
-                font-size: 21px;
-                font-weight: 900;
-                letter-spacing: 3px;
-                background: transparent;
-                border: none;
+                color: #fffafa; font-size: 21px; font-weight: 900;
+                letter-spacing: 3px; background: transparent; border: none;
             }
             QLabel#volcanoGlassCaption, QLabel#volcanoGlassEyebrow,
             QLabel#volcanoGlassSection, QLabel#volcanoGlassHint {
-                color: rgba(245, 226, 244, 174);
-                background: transparent;
-                border: none;
+                color: rgba(255, 224, 224, 205); background: transparent; border: none;
             }
-            QLabel#volcanoGlassCaption {
-                font-size: 9px;
-                font-weight: 700;
-                letter-spacing: 1.5px;
-            }
+            QLabel#volcanoGlassCaption { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
             QLabel#volcanoGlassTitle {
-                color: #fff8ff;
-                font-size: 27px;
-                font-weight: 800;
-                background: transparent;
-                border: none;
+                color: #fff8f7; font-size: 27px; font-weight: 800;
+                background: transparent; border: none;
             }
             QLabel#volcanoGlassSectionTitle {
-                color: #fff8ff;
-                font-size: 13px;
-                font-weight: 800;
-                letter-spacing: 1.4px;
-                background: transparent;
-                border: none;
+                color: #fff4f2; font-size: 13px; font-weight: 800;
+                letter-spacing: 1.4px; background: transparent; border: none;
             }
             QFrame#volcanoGlassDivider {
-                color: rgba(255, 255, 255, 65);
-                background: rgba(255, 255, 255, 65);
-                max-height: 1px;
-                border: none;
+                background: rgba(255, 235, 235, 92); max-height: 1px; border: none;
             }
             QToolButton#volcanoGlassNavItem, QToolButton#volcanoGlassNavActive {
-                color: rgba(255, 247, 255, 220);
-                text-align: left;
-                padding: 9px 12px;
-                border: 1px solid transparent;
-                border-radius: 13px;
-                background: rgba(255, 255, 255, 13);
+                color: rgba(255, 248, 247, 235); text-align: left;
+                padding: 10px 13px; border: 1px solid transparent;
+                border-radius: 15px; background: rgba(255, 255, 255, 12);
             }
             QToolButton#volcanoGlassNavItem:hover {
-                color: white;
-                background: rgba(255, 255, 255, 43);
+                color: white; background: rgba(255, 255, 255, 38);
                 border: 1px solid rgba(255, 255, 255, 105);
             }
             QToolButton#volcanoGlassNavActive {
                 color: white;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 255, 255, 76),
-                    stop:1 rgba(255, 255, 255, 30));
-                border: 1px solid rgba(255, 255, 255, 126);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255, 255, 255, 76), stop:0.12 rgba(235, 70, 83, 72),
+                    stop:1 rgba(170, 24, 42, 52));
+                border: 1px solid rgba(255, 255, 255, 145);
+                border-top: 1px solid rgba(255, 255, 255, 220);
             }
             QToolButton#volcanoGlassFeature {
-                color: #fffaff;
-                text-align: left;
-                padding: 13px 15px;
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 rgba(255, 255, 255, 78),
-                    stop:0.42 rgba(226, 91, 151, 54),
-                    stop:1 rgba(119, 75, 181, 48));
-                border: 1px solid rgba(255, 255, 255, 82);
-                border-top: 1px solid rgba(255, 255, 255, 145);
-                border-radius: 20px;
+                color: #fffafa; text-align: left; padding: 15px 17px;
+                background: rgba(255, 255, 255, 24);
+                border: 1px solid rgba(255, 255, 255, 95);
+                border-top: 1px solid rgba(255, 255, 255, 205);
+                border-left: 1px solid rgba(255, 230, 230, 125);
+                border-radius: 22px;
             }
             QToolButton#volcanoGlassFeature:hover {
-                background: rgba(255, 255, 255, 68);
-                border: 1px solid rgba(255, 255, 255, 160);
+                background: rgba(230, 48, 67, 86);
+                border: 1px solid rgba(255, 255, 255, 185);
             }
             QPushButton#volcanoGlassPrimary {
-                color: white;
-                font-weight: 750;
-                padding: 8px 16px;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #e45a85, stop:1 #9d4bd0);
-                border: 1px solid rgba(255, 255, 255, 125);
-                border-radius: 13px;
+                color: white; font-weight: 800; padding: 9px 17px;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #ff6675, stop:0.48 #e52d46, stop:1 #a90f2c);
+                border: 1px solid rgba(255, 255, 255, 175);
+                border-top: 1px solid rgba(255, 255, 255, 235);
+                border-radius: 15px;
             }
             QPushButton#volcanoGlassPrimary:hover {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #f17ba0, stop:1 #b76be4);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #ff8791, stop:1 #cf1837);
             }
-            QScrollBar:vertical {
-                width: 7px;
-                margin: 4px 2px;
-                background: transparent;
-            }
+            QScrollBar:vertical { width: 7px; margin: 4px 2px; background: transparent; }
             QScrollBar::handle:vertical {
-                min-height: 28px;
-                background: rgba(255, 255, 255, 92);
-                border-radius: 3px;
+                min-height: 28px; background: rgba(255, 235, 235, 135); border-radius: 3px;
             }
-            QScrollBar::handle:vertical:hover {
-                background: rgba(255, 255, 255, 155);
-            }
+            QScrollBar::handle:vertical:hover { background: rgba(255, 255, 255, 205); }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
             QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-                background: transparent;
-                border: none;
-                height: 0px;
+                background: transparent; border: none; height: 0px;
             }
         )"));
         auto* shellLayout = new QVBoxLayout(shell);
