@@ -93,6 +93,10 @@
 #include <QSlider>
 #include <QMediaPlayer>
 #include <QAudioOutput>
+#include <QSoundEffect>
+#include <QAbstractButton>
+#include <QGraphicsDropShadowEffect>
+#include <QtMath>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -150,6 +154,59 @@ private:
     QToolButton* m_button;
     QSize m_base;
     int m_baseHeight;
+};
+
+class VolcanoClickSound final : public QObject {
+public:
+    explicit VolcanoClickSound(QObject* parent = nullptr) : QObject(parent), m_sound(new QSoundEffect(this))
+    {
+        const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/sounds";
+        QDir().mkpath(directory);
+        const QString path = directory + "/ui-click.wav";
+        if (!QFileInfo::exists(path)) {
+            constexpr quint32 sampleRate = 22050;
+            constexpr quint32 sampleCount = 1323; // 60 ms
+            QByteArray pcm;
+            pcm.reserve(sampleCount * 2);
+            for (quint32 i = 0; i < sampleCount; ++i) {
+                const qreal t = qreal(i) / sampleCount;
+                const qreal envelope = (1.0 - t) * (1.0 - t);
+                const qreal frequency = 1180.0 - 420.0 * t;
+                const qreal sample = qSin(2.0 * M_PI * frequency * qreal(i) / sampleRate) * envelope * 5200.0;
+                const qint16 value = qint16(sample);
+                pcm.append(char(value & 0xff));
+                pcm.append(char((quint16(value) >> 8) & 0xff));
+            }
+            QByteArray wav("RIFF", 4);
+            auto put16 = [&wav](quint16 v) { wav.append(char(v & 0xff)); wav.append(char((v >> 8) & 0xff)); };
+            auto put32 = [&wav](quint32 v) {
+                wav.append(char(v & 0xff)); wav.append(char((v >> 8) & 0xff));
+                wav.append(char((v >> 16) & 0xff)); wav.append(char((v >> 24) & 0xff));
+            };
+            put32(36 + quint32(pcm.size()));
+            wav.append("WAVEfmt ", 8);
+            put32(16); put16(1); put16(1); put32(sampleRate); put32(sampleRate * 2); put16(2); put16(16);
+            wav.append("data", 4); put32(quint32(pcm.size())); wav.append(pcm);
+            QFile output(path);
+            if (output.open(QIODevice::WriteOnly)) output.write(wav);
+        }
+        m_sound->setSource(QUrl::fromLocalFile(path));
+        m_sound->setLoopCount(1);
+        m_sound->setVolume(0.22f);
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::MouseButtonPress) {
+            if (auto* button = qobject_cast<QAbstractButton*>(watched); button && button->isEnabled())
+                m_sound->play();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    QSoundEffect* m_sound;
 };
 
 class VolcanoAdFilter final : public QWebEngineUrlRequestInterceptor {
@@ -323,6 +380,9 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    // A short, quiet synthesized click sound for buttons throughout the launcher.
+    auto* clickSound = new VolcanoClickSound(this);
+    qApp->installEventFilter(clickSound);
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
@@ -735,11 +795,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             root->addWidget(scroll, 1);
 
             dialog->setStyleSheet(R"(
-                QDialog { background:#171321; color:#fff4fb; }
+                QDialog { background:#19090e; color:#fff4f2; }
                 QPushButton { color:white; background:rgba(255,255,255,20);
                     border:1px solid rgba(255,255,255,65); border-radius:12px;
                     padding:9px 15px; font-weight:700; }
-                QPushButton:hover { background:rgba(231,91,145,105); border-color:rgba(255,255,255,150); }
+                QPushButton:hover { background:rgba(226,35,57,125); border-color:rgba(255,255,255,150); }
                 QScrollArea { background:transparent; }
                 QScrollBar:vertical { width:8px; background:transparent; }
                 QScrollBar::handle:vertical { background:rgba(255,255,255,90); border-radius:4px; min-height:28px; }
@@ -1077,6 +1137,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         )"));
         shell->setAttribute(Qt::WA_TranslucentBackground, true);
+        auto* ambientGlow = new QGraphicsDropShadowEffect(shell);
+        ambientGlow->setOffset(0, 0);
+        ambientGlow->setBlurRadius(30);
+        ambientGlow->setColor(QColor(238, 28, 52, 105));
+        shell->setGraphicsEffect(ambientGlow);
+        auto* glowPulse = new QVariantAnimation(shell);
+        glowPulse->setDuration(2600);
+        glowPulse->setStartValue(22.0);
+        glowPulse->setEndValue(46.0);
+        glowPulse->setEasingCurve(QEasingCurve::InOutSine);
+        glowPulse->setLoopCount(-1);
+        QObject::connect(glowPulse, &QVariantAnimation::valueChanged, ambientGlow, [ambientGlow](const QVariant& value) {
+            ambientGlow->setBlurRadius(value.toReal());
+        });
+        glowPulse->start();
         shell->setStyleSheet(QStringLiteral(R"(
             QFrame#volcanoGlassShell {
                 color: #fff8f7;
@@ -1142,7 +1217,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-radius: 22px;
             }
             QToolButton#volcanoGlassFeature:hover {
-                background: rgba(230, 48, 67, 86);
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,\n                    stop:0 rgba(255, 255, 255, 95), stop:0.35 rgba(235, 45, 65, 125), stop:1 rgba(155, 8, 30, 105));
                 border: 1px solid rgba(255, 255, 255, 185);
             }
             QPushButton#volcanoGlassPrimary {
@@ -1317,6 +1392,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->horizontalLayout->setContentsMargins(24, 26, 24, 22);
         ui->horizontalLayout->setSpacing(0);
         ui->horizontalLayout->addWidget(shell, 1);
+        // Restore the selected wallpaper after the crimson workspace stylesheet is installed.
+        // The previous startup order replaced the saved image with the default gradient.
+        const QString restoredWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
+        if (!restoredWallpaper.isEmpty() && QFileInfo::exists(restoredWallpaper)) {
+            const QString encoded = QUrl::fromLocalFile(restoredWallpaper).toString(QUrl::FullyEncoded);
+            ui->centralWidget->setStyleSheet(
+                QStringLiteral("QWidget#centralWidget{border-image:url(\\\"%1\\\") 0 0 0 0 stretch stretch;}").arg(encoded));
+        }
         ui->statusBar->setMinimumHeight(22);
     }
     // The cat background
