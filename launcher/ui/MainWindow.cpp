@@ -568,12 +568,31 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             layout->setContentsMargins(10, 10, 10, 10);
             layout->setSpacing(8);
             auto tabs = new QTabWidget(dialog);
-            auto spotify = new QWebEngineView(tabs);
-            spotify->setUrl(QUrl("https://open.spotify.com/"));
-            tabs->addTab(spotify, tr("Spotify"));
-            auto youtubeMusic = new QWebEngineView(tabs);
-            youtubeMusic->setUrl(QUrl("https://music.youtube.com/"));
-            tabs->addTab(youtubeMusic, tr("YouTube Music"));
+            auto spotifyPage = new QWidget(tabs);
+            auto spotifyLayout = new QVBoxLayout(spotifyPage);
+            spotifyLayout->setContentsMargins(0, 0, 0, 0);
+            tabs->addTab(spotifyPage, tr("Spotify"));
+            auto youtubePage = new QWidget(tabs);
+            auto youtubeLayout = new QVBoxLayout(youtubePage);
+            youtubeLayout->setContentsMargins(0, 0, 0, 0);
+            tabs->addTab(youtubePage, tr("YouTube Music"));
+            // Create each embedded browser only when its tab is first opened.
+            // This avoids starting two Chromium renderers when the music panel opens.
+            auto loadMusicTab = [spotifyPage, spotifyLayout, youtubePage, youtubeLayout](int index) {
+                if (index == 0 && !spotifyPage->property("webLoaded").toBool()) {
+                    auto view = new QWebEngineView(spotifyPage);
+                    view->setUrl(QUrl("https://open.spotify.com/"));
+                    spotifyLayout->addWidget(view);
+                    spotifyPage->setProperty("webLoaded", true);
+                } else if (index == 1 && !youtubePage->property("webLoaded").toBool()) {
+                    auto view = new QWebEngineView(youtubePage);
+                    view->setUrl(QUrl("https://music.youtube.com/"));
+                    youtubeLayout->addWidget(view);
+                    youtubePage->setProperty("webLoaded", true);
+                }
+            };
+            connect(tabs, &QTabWidget::currentChanged, dialog, loadMusicTab);
+            loadMusicTab(0);
 
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
@@ -744,8 +763,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandTag->setStyleSheet("padding:5px 9px;font-size:7pt;");
         brandLayout->addWidget(brandTag);
 
-        ui->horizontalLayout->setContentsMargins(8, 5, 8, 5);
-        ui->horizontalLayout->setSpacing(6);
+        ui->horizontalLayout->setContentsMargins(6, 4, 6, 4);
+        ui->horizontalLayout->setSpacing(4);
+        ui->mainToolBar->setIconSize(QSize(15, 15));
+        ui->instanceToolBar->setIconSize(QSize(14, 14));
+        ui->instanceToolBar->setStyleSheet("QToolButton{padding:3px 5px;}");
+        ui->statusBar->setMinimumHeight(26);
         ui->horizontalLayout->addWidget(brandHeader);
         ui->horizontalLayout->addWidget(view, 1);
     }
