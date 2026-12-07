@@ -752,9 +752,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             youtubeBar->addWidget(youtubeGo);
             youtubeLayout->addLayout(youtubeBar);
             tabs->addTab(youtubePage, tr("YouTube"));
-            auto localPage = new QWidget(tabs);
-            auto localLayout = new QVBoxLayout(localPage);
-            localLayout->setContentsMargins(8, 8, 8, 8);
             // Browsers are created on demand to keep idle memory use low.
             connect(tabs, &QTabWidget::currentChanged, dialog,
                 [=](int index) {
@@ -785,8 +782,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                         connect(youtubeAddress, &QLineEdit::returnPressed, dialog, navigate);
                     }
                 });
-            tabs->setCurrentIndex(2);
-            tabs->setCurrentIndex(0);
+            makeWebPage(spotifyPage, spotifyLayout, QUrl("https://open.spotify.com/"));
+            spotifyPage->setProperty("webLoaded", true);
 
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
