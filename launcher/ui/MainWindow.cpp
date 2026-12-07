@@ -169,6 +169,7 @@ protected:
         } else if (event->type() == QEvent::Leave) {
             m_animation.stop();
             m_angle = 0.0;
+            m_scale = 1.0;
             update();
         }
         return QGraphicsEffect::eventFilter(watched, event);
@@ -185,6 +186,7 @@ protected:
         painter->save();
         painter->translate(bounds.center());
         painter->rotate(m_angle);
+        painter->scale(m_scale, m_scale);
         painter->translate(-bounds.center());
         drawSource(painter);
         painter->restore();
@@ -192,7 +194,8 @@ protected:
 
 private:
     QVariantAnimation m_animation;
-    qreal m_angle = 0.0;\n    qreal m_scale = 1.0;
+    qreal m_angle = 0.0;
+    qreal m_scale = 1.0;
 };
 
 namespace {
@@ -407,7 +410,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandMark->setPixmap(APPLICATION->logo().pixmap(46, 46));
         brandMark->setGraphicsEffect(new VolcanoWobbleEffect(brandMark));
         // Give toolbar controls the same short spring-like hover motion.
-        for (auto* button : findChildren<QToolButton*>()) {
+        for (auto* button : findChildren<QAbstractButton*>()) {
             button->setGraphicsEffect(new VolcanoWobbleEffect(button));
         }
         brandLayout->addWidget(brandMark);
