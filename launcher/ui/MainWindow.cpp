@@ -1239,20 +1239,35 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
 
-    // The Volcano glass shell replaces the legacy Prism/Freesm toolbars.
-    // Detach them after all settings/state restoration so they cannot reappear.
+    // Volcano owns the entire window chrome. The old toolbars are kept alive
+    // only because their QAction objects are reused by the custom glass UI.
+    // Detach and suppress them after every legacy initialization step.
     removeToolBar(ui->mainToolBar);
     removeToolBar(ui->instanceToolBar);
     removeToolBar(ui->newsToolBar);
-    ui->mainToolBar->hide();
-    ui->instanceToolBar->hide();
-    ui->newsToolBar->hide();
-    ui->menuBar->hide();
+    ui->mainToolBar->setVisible(false);
+    ui->instanceToolBar->setVisible(false);
+    ui->newsToolBar->setVisible(false);
+    ui->menuBar->setVisible(false);
+    ui->statusBar->setVisible(false);
 
     // removing this looks stupid
     view->setFocus();
 
     retranslateUi();
+
+    // Some platform styles restore toolbar visibility on the first layout pass.
+    // Re-assert the Volcano-only layout once Qt has completed that pass.
+    QTimer::singleShot(0, this, [this] {
+        removeToolBar(ui->mainToolBar);
+        removeToolBar(ui->instanceToolBar);
+        removeToolBar(ui->newsToolBar);
+        ui->mainToolBar->setVisible(false);
+        ui->instanceToolBar->setVisible(false);
+        ui->newsToolBar->setVisible(false);
+        ui->menuBar->setVisible(false);
+        ui->statusBar->setVisible(false);
+    });
 }
 
 // macOS always has a native menu bar, so these fixes are not applicable
