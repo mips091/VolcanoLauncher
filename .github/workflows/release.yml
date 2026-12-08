@@ -70,28 +70,6 @@ jobs:
             cd ..
           done
 
-          for d in VolcanoLauncher-Windows-MinGW-w64*; do
-            cd "${d}" || continue
-            INST="$(echo -n ${d} | grep -o Setup || true)"
-            PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="VolcanoLauncher-Windows-MinGW-w64"
-            test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv VolcanoLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
-            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
-            cd ..
-          done
-
-          for d in VolcanoLauncher-Windows-MinGW-arm64*; do
-            cd "${d}" || continue
-            INST="$(echo -n ${d} | grep -o Setup || true)"
-            PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="VolcanoLauncher-Windows-MinGW-arm64"
-            test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv VolcanoLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
-            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
-            cd ..
-          done
-
       - name: Rebrand release assets
         run: |
           for f in FreesmLauncher-*; do
@@ -116,12 +94,6 @@ jobs:
             VolcanoLauncher-Linux-aarch64.AppImage.zsync
             VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
             VolcanoLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            VolcanoLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
-            VolcanoLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
-            VolcanoLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
-            VolcanoLauncher-Windows-MinGW-arm64-${{ env.VERSION }}.zip
-            VolcanoLauncher-Windows-MinGW-arm64-Portable-${{ env.VERSION }}.zip
-            VolcanoLauncher-Windows-MinGW-arm64-Setup-${{ env.VERSION }}.exe
             VolcanoLauncher-Windows-MSVC-arm64-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-arm64-Portable-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-arm64-Setup-${{ env.VERSION }}.exe
