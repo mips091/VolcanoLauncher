@@ -105,10 +105,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
-#include <QWebEngineView>
-#include <QWebEnginePage>
-#include <QWebEngineProfile>
-#include <QWebEngineUrlRequestInterceptor>
 #include <QStandardPaths>
 #include <QCursor>
 #include <QFile>
@@ -376,33 +372,6 @@ private:
     QSoundEffect* m_sound;
 };
 
-class VolcanoAdFilter final : public QWebEngineUrlRequestInterceptor {
-public:
-    using QWebEngineUrlRequestInterceptor::QWebEngineUrlRequestInterceptor;
-    void interceptRequest(QWebEngineUrlRequestInfo& info) override
-    {
-        const QString host = info.requestUrl().host().toLower();
-        static const QStringList blocked = {
-            "doubleclick.net", "googlesyndication.com", "googleadservices.com",
-            "adservice.google.com", "pagead2.googlesyndication.com",
-            "securepubads.g.doubleclick.net", "ads.youtube.com",
-            "imasdk.googleapis.com"
-        };
-        for (const auto& domain : blocked) {
-            if (host == domain || host.endsWith("." + domain)) {
-                info.block(true);
-                return;
-            }
-        }
-        // Filter known YouTube ad endpoints without blocking its player API.
-        const QString path = info.requestUrl().path().toLower();
-        if ((host == "youtube.com" || host.endsWith(".youtube.com")) &&
-            (path.startsWith("/pagead/") || path.startsWith("/api/stats/ads") ||
-             path.startsWith("/ptracking"))) {
-            info.block(true);
-        }
-    }
-};
 }
 
 #include <BaseInstance.h>
