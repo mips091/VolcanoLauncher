@@ -1429,7 +1429,8 @@ add_library(Launcher_logic STATIC ${LOGIC_SOURCES} ${LAUNCHER_SOURCES} ${LAUNCHE
 if(TARGET volcano_rust_core)
     add_dependencies(Launcher_logic volcano_rust_core)
     target_compile_definitions(Launcher_logic PRIVATE VOLCANO_RUST_CORE)
-    target_link_libraries(Launcher_logic PRIVATE "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
+    # This file uses the plain target_link_libraries signature throughout.
+    target_link_libraries(Launcher_logic "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
 endif()
 target_include_directories(Launcher_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(Launcher_logic PUBLIC LAUNCHER_APPLICATION)
@@ -1667,6 +1668,12 @@ endif()
 # Set basic compiler warning/error flags for all targets
 get_property(Launcher_TARGETS DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY BUILDSYSTEM_TARGETS)
 foreach(target ${Launcher_TARGETS})
+    # Custom utility targets (including the Cargo build target) have no source
+    # compilation step and cannot receive compiler options.
+    get_target_property(target_type ${target} TYPE)
+    if (NOT target_type MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+        continue()
+    endif()
     if (NOT Launcher_DISABLE_WERROR)
         message(STATUS "Enabling all warnings as errors for target '${target}'")
     endif()
