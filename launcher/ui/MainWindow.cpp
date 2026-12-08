@@ -1295,16 +1295,28 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     stop:0 rgba(255, 255, 255, 105), stop:1 rgba(205, 30, 52, 100));
             }
             QPushButton#volcanoGlassPrimary {
-                color: white; font-weight: 800; padding: 9px 17px;
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #ff6675, stop:0.48 #e52d46, stop:1 #a90f2c);
-                border: 1px solid rgba(255, 255, 255, 175);
-                border-top: 1px solid rgba(255, 255, 255, 235);
+                color: #fffafa; font-weight: 800; padding: 9px 17px;
+                background: qradialgradient(cx:0.22, cy:0.12, radius:1.2,
+                    stop:0 rgba(255, 255, 255, 68),
+                    stop:0.18 rgba(255, 255, 255, 22),
+                    stop:0.48 rgba(125, 8, 24, 104),
+                    stop:1 rgba(48, 3, 12, 88));
+                border: 1px solid rgba(255, 255, 255, 58);
+                border-top: 1px solid rgba(255, 255, 255, 138);
                 border-radius: 15px;
             }
             QPushButton#volcanoGlassPrimary:hover {
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #ff8791, stop:1 #cf1837);
+                background: qradialgradient(cx:0.22, cy:0.12, radius:1.2,
+                    stop:0 rgba(255, 255, 255, 92),
+                    stop:0.2 rgba(255, 255, 255, 34),
+                    stop:0.5 rgba(150, 10, 28, 132),
+                    stop:1 rgba(58, 3, 14, 112));
+                border: 1px solid rgba(255, 255, 255, 88);
+                border-top: 1px solid rgba(255, 255, 255, 175);
+            }
+            QPushButton#volcanoGlassPrimary:pressed {
+                background: rgba(95, 5, 20, 145);
+                border: 1px solid rgba(255, 255, 255, 115);
             }
             QScrollBar:vertical { width: 7px; margin: 4px 2px; background: transparent; }
             QScrollBar::handle:vertical {
