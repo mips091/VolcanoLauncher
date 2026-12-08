@@ -11,9 +11,9 @@ All notable changes to Volcano Launcher are documented here.
 - Music streaming buttons open Spotify, YouTube Music, and YouTube in the system browser instead of an embedded Chromium view.
 - Added Qt Multimedia to Nix build and runtime dependencies so the Music dialog can initialize correctly.
 
-### Fixed
-- Reworked the Music streaming section to open Spotify, YouTube Music, and YouTube in the system's default browser instead of embedding Qt WebEngine. This avoids the embedded-browser path associated with crashes on some Linux setups.
-- Kept the built-in local music player available, including playlist controls and volume adjustment.
+### Notes
+- Spotify, YouTube Music, and YouTube open in the system's default browser instead of an embedded Chromium view.
+- The built-in local music player remains available, including playlist controls and volume adjustment.
 
 ## [1.0.0] - 2026-12-08
 
