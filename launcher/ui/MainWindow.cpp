@@ -433,7 +433,7 @@ public:
         target->setMouseTracking(true);
         target->installEventFilter(this);
         target->setGraphicsEffect(this);
-        m_animation.setDuration(440);
+        m_animation.setDuration(520);
         m_animation.setStartValue(0.0);
         m_animation.setKeyValueAt(0.18, 5.2);
         m_animation.setKeyValueAt(0.38, -4.0);
@@ -443,12 +443,12 @@ public:
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
-            m_scale = (m_hovered ? 1.085 : 1.0) + (qAbs(m_angle) / 5.2) * 0.045;
+            m_scale = (m_hovered ? 1.13 : 1.0) + (qAbs(m_angle) / 5.2) * 0.055;
             update();
         });
         connect(&m_animation, &QVariantAnimation::finished, this, [this] {
             m_angle = 0.0;
-            m_scale = m_hovered ? 1.085 : 1.0;
+            m_scale = m_hovered ? 1.13 : 1.0;
             update();
         });
     }
