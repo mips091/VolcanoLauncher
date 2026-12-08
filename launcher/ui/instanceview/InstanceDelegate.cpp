@@ -39,6 +39,11 @@
 #include <QPainter>
 #include <QTextLayout>
 #include <QTextOption>
+#include <QAbstractItemView>
+#include <QMouseEvent>
+#include <QEvent>
+#include <QVariantAnimation>
+#include <QEasingCurve>
 #include <QtMath>
 
 #include <QIcon>
@@ -69,6 +74,56 @@ static void viewItemTextLayout(QTextLayout& textLayout, int lineWidth, qreal& he
 }
 
 ListViewDelegate::ListViewDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
+
+void ListViewDelegate::setView(QAbstractItemView* view)
+{
+    if (m_view == view) return;
+    if (m_view) m_view->viewport()->removeEventFilter(this);
+    m_view = view;
+    if (!m_view) return;
+    m_view->setMouseTracking(true);
+    m_view->viewport()->setMouseTracking(true);
+    m_view->viewport()->installEventFilter(this);
+    m_hoverAnimation = new QVariantAnimation(this);
+    m_hoverAnimation->setDuration(190);
+    m_hoverAnimation->setEasingCurve(QEasingCurve::OutCubic);
+    connect(m_hoverAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+        m_hoverProgress = value.toReal();
+        if (m_view && m_hoverIndex.isValid())
+            m_view->viewport()->update(m_view->visualRect(m_hoverIndex).adjusted(-5, -5, 5, 5));
+    });
+    connect(m_hoverAnimation, &QVariantAnimation::finished, this, [this] {
+        if (!m_hoverTarget) m_hoverIndex = QPersistentModelIndex();
+    });
+}
+
+bool ListViewDelegate::eventFilter(QObject* watched, QEvent* event)
+{
+    if (!m_view || watched != m_view->viewport())
+        return QStyledItemDelegate::eventFilter(watched, event);
+
+    if (event->type() == QEvent::MouseMove) {
+        auto* mouse = static_cast<QMouseEvent*>(event);
+        const QPersistentModelIndex next(m_view->indexAt(mouse->pos()));
+        if (next != m_hoverIndex) {
+            const auto previous = m_hoverIndex;
+            m_hoverIndex = next;
+            m_hoverTarget = next.isValid();
+            if (previous.isValid()) m_view->viewport()->update(m_view->visualRect(previous).adjusted(-5, -5, 5, 5));
+            m_hoverAnimation->stop();
+            m_hoverAnimation->setStartValue(m_hoverProgress);
+            m_hoverAnimation->setEndValue(m_hoverTarget ? 1.0 : 0.0);
+            m_hoverAnimation->start();
+        }
+    } else if (event->type() == QEvent::Leave && m_hoverIndex.isValid()) {
+        m_hoverTarget = false;
+        m_hoverAnimation->stop();
+        m_hoverAnimation->setStartValue(m_hoverProgress);
+        m_hoverAnimation->setEndValue(0.0);
+        m_hoverAnimation->start();
+    }
+    return QStyledItemDelegate::eventFilter(watched, event);
+}
 
 void drawSelectionRect(QPainter* painter, const QStyleOptionViewItem& option, const QRect& rect)
 {
@@ -206,9 +261,10 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     if (hoveredItem || (opt.state & QStyle::State_Selected)) {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
+        const qreal hoverMotion = (m_hoverIndex == index) ? m_hoverProgress : 0.0;
         const QColor surface = (opt.state & QStyle::State_Selected)
-            ? QColor(185, 24, 48, 92) : QColor(255, 235, 240, 30);
-        painter->setPen(QPen(QColor(255, 225, 232, hoveredItem ? 105 : 165), 1.0));
+            ? QColor(185, 24, 48, 92 + int(hoverMotion * 32)) : QColor(255, 235, 240, 30 + int(hoverMotion * 26));
+        painter->setPen(QPen(QColor(255, 225, 232, hoveredItem ? 105 + int(hoverMotion * 55) : 165), 1.0));
         painter->setBrush(surface);
         painter->drawRoundedRect(opt.rect.adjusted(3, 3, -3, -3), 12, 12);
         painter->restore();
@@ -288,7 +344,9 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     {
         iconbox.setHeight(iconSize);
         const bool hovered = (opt.state & QStyle::State_MouseOver) && !(opt.state & QStyle::State_Selected);
-        const int displaySize = hovered || (opt.state & QStyle::State_Selected) ? 54 : iconSize;
+        const qreal hoverMotion = (m_hoverIndex == index) ? m_hoverProgress : 0.0;
+        const int baseDisplaySize = hovered || (opt.state & QStyle::State_Selected) ? 54 : iconSize;
+        const int displaySize = baseDisplaySize + qRound(hoverMotion * 8.0);
         QRect displayBox = iconbox;
         displayBox.setSize(QSize(displaySize, displaySize));
         displayBox.moveCenter(iconbox.center());
