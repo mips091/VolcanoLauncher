@@ -1282,6 +1282,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setAttribute(Qt::WA_Hover, true);
         // FIXME: leaks ListViewDelegate
         auto delegate = new ListViewDelegate(this);
+        delegate->setView(view);
         view->setItemDelegate(delegate);
         view->setFrameShape(QFrame::NoFrame);
         view->setStyleSheet(QStringLiteral("background: transparent; border: 0;"));
