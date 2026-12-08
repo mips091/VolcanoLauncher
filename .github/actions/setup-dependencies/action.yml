@@ -77,5 +77,5 @@ runs:
       with:
         aqtversion: "==3.3.*"
         version: ${{ inputs.qt-version }}
-        modules: qtimageformats qtnetworkauth qtmultimedia qtwebengine
+        modules: qtimageformats qtnetworkauth qtmultimedia qtwebchannel qtwebengine
         cache: ${{ inputs.build-type == 'Debug' }}
