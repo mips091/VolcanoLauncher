@@ -119,6 +119,8 @@
 #include <functional>
 #include <QPixmap>
 #include <QImageReader>
+#include <QWebEngineView>
+#include <QWebEngineSettings>
 #include <memory>
 
 namespace {
@@ -1257,37 +1259,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             layout->setSpacing(10);
             auto tabs = new QTabWidget(dialog);
 
-            // Keep streaming services in the system browser. This avoids
-            // starting a bundled Chromium process from inside the launcher,
-            // which can crash on Linux AppImage installations.
-            auto streamingPage = new QWidget(tabs);
-            auto streamingLayout = new QVBoxLayout(streamingPage);
-            streamingLayout->setContentsMargins(16, 16, 16, 16);
-            auto streamingNote = new QLabel(
-                tr("Choose a service to open it in your default web browser."), streamingPage);
-            streamingNote->setWordWrap(true);
-            streamingLayout->addWidget(streamingNote);
-
-            auto openService = [dialog](const QUrl& url) {
-                if (!QDesktopServices::openUrl(url)) {
-                    QMessageBox::warning(dialog, QObject::tr("Music"),
-                        QObject::tr("Could not open your web browser. Please check your default browser settings."));
-                }
+            // Render streaming services inside the launcher so users do not
+            // have to switch to an external browser.
+            auto makeWebPage = [tabs](const QString& title, const QUrl& url) {
+                auto* view = new QWebEngineView(tabs);
+                view->setUrl(url);
+                tabs->addTab(view, title);
+                return view;
             };
-            auto spotifyButton = new QPushButton(tr("Open Spotify"), streamingPage);
-            auto youtubeMusicButton = new QPushButton(tr("Open YouTube Music"), streamingPage);
-            auto youtubeButton = new QPushButton(tr("Open YouTube"), streamingPage);
-            streamingLayout->addWidget(spotifyButton);
-            streamingLayout->addWidget(youtubeMusicButton);
-            streamingLayout->addWidget(youtubeButton);
-            streamingLayout->addStretch(1);
-            connect(spotifyButton, &QPushButton::clicked, dialog,
-                [openService] { openService(QUrl(QStringLiteral("https://open.spotify.com/"))); });
-            connect(youtubeMusicButton, &QPushButton::clicked, dialog,
-                [openService] { openService(QUrl(QStringLiteral("https://music.youtube.com/"))); });
-            connect(youtubeButton, &QPushButton::clicked, dialog,
-                [openService] { openService(QUrl(QStringLiteral("https://www.youtube.com/"))); });
-            tabs->addTab(streamingPage, tr("Streaming"));
+            makeWebPage(tr("Spotify"), QUrl(QStringLiteral("https://open.spotify.com/")));
+            makeWebPage(tr("YouTube Music"), QUrl(QStringLiteral("https://music.youtube.com/")));
+            makeWebPage(tr("YouTube"), QUrl(QStringLiteral("https://www.youtube.com/")));
 
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
