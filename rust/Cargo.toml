@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/volcano-core"]
+
+# Isolated from the existing CMake/Qt build during incremental migration.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
