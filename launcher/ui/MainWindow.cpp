@@ -377,6 +377,27 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     auto* clickSound = new VolcanoClickSound(this);
     qApp->installEventFilter(clickSound);
 
+    // Keep wallpaper application in one place so selection, reset and startup
+    // restoration all use the same Qt stylesheet syntax (plain local paths).
+    ui->centralWidget->setAttribute(Qt::WA_StyledBackground, true);
+    auto setVolcanoWallpaper = [this](const QString& path) {
+        if (path.isEmpty() || !QFileInfo::exists(path)) {
+            ui->centralWidget->setStyleSheet(QStringLiteral(R"(
+                QWidget#centralWidget {
+                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                        stop:0 #3a1019, stop:0.42 #170d13, stop:1 #090a10);
+                }
+            )"));
+            return;
+        }
+        QString localPath = QFileInfo(path).absoluteFilePath();
+        localPath.replace(QStringLiteral("\\"), QStringLiteral("/"));
+        localPath.replace(QStringLiteral("\""), QStringLiteral("\\\""));
+        ui->centralWidget->setStyleSheet(
+            QStringLiteral("QWidget#centralWidget { border-image: url(\"%1\") 0 0 0 0 stretch stretch; }").arg(localPath));
+        ui->centralWidget->update();
+    };
+
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
 #ifndef QT_NO_ACCESSIBILITY
@@ -742,15 +763,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         wallpaperAction->setToolTip(tr("Browse wallpapers and choose one without leaving Volcano"));
         ui->mainToolBar->addAction(wallpaperAction);
         auto wallpaperSetting = APPLICATION->settings()->getOrRegisterSetting("VolcanoWallpaper");
-        auto applyWallpaper = [this, wallpaperSetting](const QString& path) {
-            wallpaperSetting->set(path);
-            if (path.isEmpty()) {
-                ui->centralWidget->setStyleSheet(QString());
-                return;
-            }
-            const QString encoded = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
-            ui->centralWidget->setStyleSheet(
-                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
+        auto applyWallpaper = [wallpaperSetting, setVolcanoWallpaper](const QString& path) {
+            const QString savedPath = path.isEmpty() ? QString() : QFileInfo(path).absoluteFilePath();
+            wallpaperSetting->set(savedPath);
+            setVolcanoWallpaper(savedPath);
         };
         connect(wallpaperAction, &QAction::triggered, this, [this, applyWallpaper] {
             auto* dialog = new QDialog(this);
@@ -881,11 +897,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             dialog->show();
         });
         const QString savedWallpaper = wallpaperSetting->get().toString();
-        if (!savedWallpaper.isEmpty() && QFileInfo::exists(savedWallpaper)) {
-            const QString encoded = QUrl::fromLocalFile(savedWallpaper).toString(QUrl::FullyEncoded);
-            ui->centralWidget->setStyleSheet(
-                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
-        }
+        setVolcanoWallpaper(savedWallpaper);
 
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
         musicAction->setObjectName(QStringLiteral("volcanoMusicAction"));
@@ -1200,8 +1212,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-radius: 22px;
             }
             QToolButton#volcanoGlassFeature:hover {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,\n                    stop:0 rgba(255, 255, 255, 95), stop:0.35 rgba(235, 45, 65, 125), stop:1 rgba(155, 8, 30, 105));
-                border: 1px solid rgba(255, 255, 255, 185);
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 255, 255, 105), stop:0.32 rgba(235, 45, 65, 145),
+                    stop:1 rgba(155, 8, 30, 125));
+                border: 1px solid rgba(255, 255, 255, 205);
+                border-top: 1px solid rgba(255, 255, 255, 245);
+            }
+            QToolButton#volcanoGlassFeature:pressed,
+            QToolButton#volcanoGlassNavItem:pressed {
+                background: rgba(255, 255, 255, 58);
+                border: 1px solid rgba(255, 255, 255, 220);
+            }
+            QToolButton#volcanoGlassNavActive:hover {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 255, 255, 105), stop:1 rgba(205, 30, 52, 100));
             }
             QPushButton#volcanoGlassPrimary {
                 color: white; font-weight: 800; padding: 9px 17px;
@@ -1378,11 +1402,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // Restore the selected wallpaper after the crimson workspace stylesheet is installed.
         // The previous startup order replaced the saved image with the default gradient.
         const QString restoredWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
-        if (!restoredWallpaper.isEmpty() && QFileInfo::exists(restoredWallpaper)) {
-            const QString encoded = QUrl::fromLocalFile(restoredWallpaper).toString(QUrl::FullyEncoded);
-            ui->centralWidget->setStyleSheet(
-                QStringLiteral("QWidget#centralWidget{border-image:url(%1) 0 0 0 0 stretch stretch;}").arg(encoded));
-        }
+        setVolcanoWallpaper(restoredWallpaper);
         ui->statusBar->setMinimumHeight(22);
     }
     // The cat background
@@ -1513,6 +1533,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->newsToolBar->setVisible(false);
         ui->menuBar->setVisible(false);
         ui->statusBar->setVisible(false);
+    });
+
+    // Soft first-launch entrance: fade the top-level window without animating
+    // child geometry, so the carefully-sized launcher layout never shifts.
+    setWindowOpacity(0.0);
+    QTimer::singleShot(0, this, [this] {
+        auto* intro = new QPropertyAnimation(this, "windowOpacity", this);
+        intro->setDuration(560);
+        intro->setStartValue(0.0);
+        intro->setEndValue(1.0);
+        intro->setEasingCurve(QEasingCurve::OutCubic);
+        connect(intro, &QPropertyAnimation::finished, intro, &QObject::deleteLater);
+        intro->start();
     });
 }
 
