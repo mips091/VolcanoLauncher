@@ -501,6 +501,40 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // Keep every popup menu visually consistent with Volcano's rounded red glass UI.
+    const QString volcanoMenuStyle = QStringLiteral(
+        "QMenu {"
+        " background-color: rgba(29, 14, 22, 248);"
+        " color: #f7e9ed;"
+        " border: 1px solid rgba(255, 112, 139, 105);"
+        " border-radius: 14px;"
+        " padding: 7px;"
+        "}"
+        "QMenu::item {"
+        " color: #f7e9ed;"
+        " background: transparent;"
+        " padding: 8px 28px 8px 14px;"
+        " margin: 2px 3px;"
+        " border-radius: 8px;"
+        "}"
+        "QMenu::item:selected {"
+        " color: #ffffff;"
+        " background-color: rgba(190, 42, 78, 205);"
+        "}"
+        "QMenu::item:disabled {"
+        " color: rgba(235, 205, 214, 145);"
+        "}"
+        "QMenu::separator {"
+        " height: 1px;"
+        " background: rgba(255, 130, 154, 75);"
+        " margin: 5px 8px;"
+        "}"
+    );
+    qApp->setStyleSheet(qApp->styleSheet() + volcanoMenuStyle);
+    for (auto* menu : findChildren<QMenu*>()) {
+        menu->setAttribute(Qt::WA_TranslucentBackground, true);
+    }
     // A short, quiet synthesized click sound for buttons throughout the launcher.
     auto* clickSound = new VolcanoClickSound(this);
     qApp->installEventFilter(clickSound);
@@ -1727,6 +1761,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->mainToolBar->insertWidget(ui->actionAccountsButton, spacer);
 
     // Use undocumented property... https://stackoverflow.com/questions/7121718/create-a-scrollbar-in-a-submenu-qt
+    ui->accountsMenu->setAttribute(Qt::WA_TranslucentBackground, true);
     ui->accountsMenu->setStyleSheet("QMenu { menu-scrollable: 1; }");
 
     repopulateAccountsMenu();
@@ -2056,6 +2091,8 @@ void MainWindow::repopulateAccountsMenu()
         accountsButtonMenu = new QMenu(this);
         ui->actionAccountsButton->setMenu(accountsButtonMenu);
     }
+    accountsButtonMenu->setObjectName(QStringLiteral("volcanoAccountsMenu"));
+    accountsButtonMenu->setAttribute(Qt::WA_TranslucentBackground, true);
 
     auto accounts = APPLICATION->accounts();
     MinecraftAccountPtr defaultAccount = accounts->defaultAccount();
