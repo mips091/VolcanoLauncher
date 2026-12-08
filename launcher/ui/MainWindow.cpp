@@ -1376,7 +1376,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto player = new QMediaPlayer(localPage);
             auto audio = new QAudioOutput(localPage);
             player->setAudioOutput(audio);
-            audio->setVolume(0.70);
+            audio->setVolume(0.70f);
             auto playTrack = [tracks, player, playPause](int row) {
                 if (row < 0 || row >= tracks->count()) return;
                 tracks->setCurrentRow(row);
