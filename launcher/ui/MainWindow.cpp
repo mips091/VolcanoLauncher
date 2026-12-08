@@ -1692,15 +1692,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         topPlayButton->setCursor(Qt::PointingHandCursor);
         topPlayButton->setStyleSheet(QStringLiteral(R"(
             QToolButton#volcanoHeaderPlayButton {
-                color: #fff8fa; font-size: 14px; font-weight: 750; padding: 9px 20px;
-                border: 1px solid rgba(255,190,205,175); border-radius: 13px;
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ed526e,stop:1 #a90e35);
+                color: #fffafa; font-size: 14px; font-weight: 800; padding: 9px 17px;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255, 255, 255, 42),
+                    stop:0.10 rgba(255, 255, 255, 12),
+                    stop:0.38 rgba(145, 12, 34, 142),
+                    stop:1 rgba(38, 3, 14, 205));
+                border: 1px solid rgba(255, 255, 255, 105);
+                border-top: 1px solid rgba(255, 255, 255, 220);
+                border-radius: 16px;
             }
             QToolButton#volcanoHeaderPlayButton:hover {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff6b83,stop:1 #c51b46);
-                border-color: rgba(255,230,236,220);
+                background: qradialgradient(cx:0.22, cy:0.12, radius:1.2,
+                    stop:0 rgba(255, 255, 255, 92),
+                    stop:0.2 rgba(255, 255, 255, 34),
+                    stop:0.5 rgba(150, 10, 28, 132),
+                    stop:1 rgba(58, 3, 14, 112));
+                border: 1px solid rgba(255, 255, 255, 88);
+                border-top: 1px solid rgba(255, 255, 255, 175);
             }
-            QToolButton#volcanoHeaderPlayButton:pressed { background: #850b2b; }
+            QToolButton#volcanoHeaderPlayButton:pressed {
+                background: rgba(75, 5, 22, 210);
+                border: 1px solid rgba(255, 255, 255, 115);
+            }
             QToolButton#volcanoHeaderPlayButton:disabled {
                 color: rgba(255,235,239,110); background: rgba(90,35,49,115);
                 border-color: rgba(255,190,205,45);
