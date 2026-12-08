@@ -57,6 +57,10 @@
 #include <QSplashScreen>
 #include <QPainter>
 #include <QPropertyAnimation>
+#include <QLinearGradient>
+#include <QFont>
+#include <QColor>
+#include <QTimer>
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
