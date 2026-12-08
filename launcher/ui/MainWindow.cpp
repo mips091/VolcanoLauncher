@@ -1219,8 +1219,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-radius: 24px;
             }
             QLabel#volcanoGlassBrand {
-                color: #fffafa; font-size: 21px; font-weight: 900;
-                letter-spacing: 3px; background: transparent; border: none;
+                color: #fffafa; font-size: 20px; font-weight: 900;
+                letter-spacing: 2.5px; background: transparent; border: none;
+            }
+            QLabel#volcanoGlassBrandLogo {
+                background: qradialgradient(cx:0.35, cy:0.25, radius:0.9,
+                    stop:0 rgba(255, 255, 255, 105), stop:0.35 rgba(235, 55, 75, 125),
+                    stop:1 rgba(115, 10, 30, 115));
+                border: 1px solid rgba(255, 255, 255, 115);
+                border-radius: 11px;
             }
             QLabel#volcanoGlassCaption, QLabel#volcanoGlassEyebrow,
             QLabel#volcanoGlassSection, QLabel#volcanoGlassHint {
@@ -1318,11 +1325,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // window chrome or the first content row on compact desktop layouts.
         sideLayout->setContentsMargins(18, 24, 14, 18);
         sideLayout->setSpacing(8);
+        auto* brandRow = new QHBoxLayout();
+        brandRow->setContentsMargins(0, 0, 0, 0);
+        brandRow->setSpacing(9);
+        auto* brandLogo = new QLabel(sidebar);
+        brandLogo->setObjectName(QStringLiteral("volcanoGlassBrandLogo"));
+        brandLogo->setFixedSize(36, 36);
+        brandLogo->setAlignment(Qt::AlignCenter);
+        brandLogo->setPixmap(APPLICATION->logo().pixmap(QSize(36, 36)));
         auto* brand = new QLabel(QStringLiteral("VOLCANO"), sidebar);
         brand->setObjectName(QStringLiteral("volcanoGlassBrand"));
+        brandRow->addWidget(brandLogo, 0, Qt::AlignVCenter);
+        brandRow->addWidget(brand, 0, Qt::AlignVCenter);
+        brandRow->addStretch(1);
         auto* brandCaption = new QLabel(tr("MINECRAFT GAME HUB"), sidebar);
         brandCaption->setObjectName(QStringLiteral("volcanoGlassCaption"));
-        sideLayout->addWidget(brand);
+        sideLayout->addLayout(brandRow);
         sideLayout->addWidget(brandCaption);
         sideLayout->addSpacing(22);
 
