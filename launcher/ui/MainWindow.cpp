@@ -1469,12 +1469,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandLogo->setFixedSize(36, 36);
         brandLogo->setAlignment(Qt::AlignCenter);
         brandLogo->setPixmap(APPLICATION->logo().pixmap(QSize(36, 36)));
-        auto* brand = new QLabel(QStringLiteral("EMBER"), sidebar);
+        auto* brand = new QLabel(QStringLiteral("VOLCANO"), sidebar);
         brand->setObjectName(QStringLiteral("volcanoGlassBrand"));
         brandRow->addWidget(brandLogo, 0, Qt::AlignVCenter);
         brandRow->addWidget(brand, 0, Qt::AlignVCenter);
         brandRow->addStretch(1);
-        auto* brandCaption = new QLabel(tr("MINECRAFT LAUNCHER"), sidebar);
+        auto* brandCaption = new QLabel(tr("A MINECRAFT LAUNCHER, FOCUSED ON PERFORMANCE AND UTILITY"), sidebar);
         brandCaption->setObjectName(QStringLiteral("volcanoGlassCaption"));
         sideLayout->addLayout(brandRow);
         sideLayout->addWidget(brandCaption);
