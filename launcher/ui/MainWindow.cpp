@@ -1956,7 +1956,36 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
             actions.append(actionRenameGroup);
         }
     }
-    QMenu myMenu;
+    QMenu myMenu(this);
+    myMenu.setObjectName(QStringLiteral("volcanoContextMenu"));
+    myMenu.setAttribute(Qt::WA_TranslucentBackground, true);
+    myMenu.setStyleSheet(QStringLiteral(
+        "QMenu#volcanoContextMenu {"
+        " background-color: rgba(29, 14, 22, 248);"
+        " border: 1px solid rgba(255, 112, 139, 105);"
+        " border-radius: 14px;"
+        " padding: 7px;"
+        "}"
+        "QMenu#volcanoContextMenu::item {"
+        " color: #f7e9ed;"
+        " background: transparent;"
+        " padding: 8px 28px 8px 14px;"
+        " margin: 2px 3px;"
+        " border-radius: 8px;"
+        "}"
+        "QMenu#volcanoContextMenu::item:selected {"
+        " color: #ffffff;"
+        " background-color: rgba(190, 42, 78, 205);"
+        "}"
+        "QMenu#volcanoContextMenu::item:disabled {"
+        " color: rgba(235, 205, 214, 145);"
+        "}"
+        "QMenu#volcanoContextMenu::separator {"
+        " height: 1px;"
+        " background: rgba(255, 130, 154, 75);"
+        " margin: 5px 9px;"
+        "}"
+    ));
     myMenu.addActions(actions);
     /*
     if (onInstance)
