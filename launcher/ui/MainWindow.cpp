@@ -837,14 +837,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
             auto* heading = new QLabel(tr("Choose your atmosphere"), dialog);
             heading->setStyleSheet("font-size:22px;font-weight:900;color:#fff4fb;");
-            auto* subtitle = new QLabel(tr("Browse curated wallpapers here, preview them, and apply instantly."), dialog);
+            auto* subtitle = new QLabel(tr("Layered red paper-cut art, 4K previews, and instant apply."), dialog);
             subtitle->setStyleSheet("color:rgba(255,240,250,175);");
             root->addWidget(heading);
             root->addWidget(subtitle);
 
             auto* toolbar = new QHBoxLayout();
             auto* localButton = new QPushButton(tr("Import image…"), dialog);
-            auto* resetButton = new QPushButton(tr("Reset wallpaper"), dialog);
+            auto* resetButton = new QPushButton(tr("Use default wallpaper"), dialog);
             toolbar->addWidget(localButton);
             toolbar->addWidget(resetButton);
             toolbar->addStretch(1);
@@ -904,9 +904,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 applyWallpaper(QFileInfo(file).absoluteFilePath());
                 dialog->accept();
             });
-            connect(resetButton, &QPushButton::clicked, dialog, [applyWallpaper, dialog] {
-                applyWallpaper(QString());
-                dialog->accept();
+            connect(resetButton, &QPushButton::clicked, dialog, [network, dialog, saveAndApply] {
+                const QUrl defaultUrl(QStringLiteral(
+                    "https://images.screenpaper.studio/dl/red-abstract-paper-cut-waves-wallpaper-desktop-4k.jpg"));
+                auto* download = network->get(QNetworkRequest(defaultUrl));
+                connect(download, &QNetworkReply::finished, dialog, [download, dialog, saveAndApply] {
+                    const QByteArray bytes = download->readAll();
+                    if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
+                        QMessageBox::warning(dialog, QObject::tr("Wallpaper"),
+                                             QObject::tr("Could not download the default wallpaper."));
+                    } else {
+                        saveAndApply(bytes, QStringLiteral("volcano-default-red-papercut"));
+                    }
+                    download->deleteLater();
+                });
             });
 
             // Curated red paper-cut wallpapers from Screenpaper (free for personal use).
@@ -1531,12 +1542,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         const QString restoredWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
         setVolcanoWallpaper(restoredWallpaper);
 
-        // First-run default: cache the 4K red paper-cut wallpaper locally so it
-        // remains available offline on later launches. Existing user choices win.
-        if (restoredWallpaper.isEmpty()) {
-            const QString wallpaperDirectory =
-                QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/wallpapers";
-            const QString defaultWallpaper = wallpaperDirectory + "/volcano-default-red-papercut.jpg";
+        const QString wallpaperDirectory =
+            QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/wallpapers";
+        const QString defaultWallpaper = wallpaperDirectory + "/volcano-default-red-papercut.jpg";
+        const QFileInfo previousWallpaperInfo(restoredWallpaper);
+        const bool isOldVolcanoGalleryWallpaper =
+            previousWallpaperInfo.absolutePath() == QFileInfo(wallpaperDirectory).absoluteFilePath() &&
+            previousWallpaperInfo.fileName().startsWith("volcano-") &&
+            previousWallpaperInfo.fileName() != QStringLiteral("volcano-default-red-papercut.jpg");
+
+        // First-run/migration default: replace the old built-in gallery wallpaper,
+        // but preserve images the user imported from elsewhere.
+        if (restoredWallpaper.isEmpty() || isOldVolcanoGalleryWallpaper) {
             if (QFileInfo::exists(defaultWallpaper)) {
                 APPLICATION->settings()->set("VolcanoWallpaper", defaultWallpaper);
                 setVolcanoWallpaper(defaultWallpaper);
