@@ -52,6 +52,7 @@
 #include <QPainter>
 #include <QVariantAnimation>
 #include <QPropertyAnimation>
+#include <QSequentialAnimationGroup>
 #include <QFileInfo>
 #include <QUrl>
 #include <QUrlQuery>
@@ -189,6 +190,7 @@ protected:
         const qreal elapsed = m_clock.elapsed() / 1000.0;
         const qreal w = width();
         const qreal h = height();
+        // Fine snowfall plus softly rising glass bubbles restore the ambient motion.
         for (int i = 0; i < 10; ++i) {
             const qreal seed = i * 0.61803398875;
             const qreal xBase = std::fmod(seed * w * 1.73, w);
@@ -200,6 +202,22 @@ protected:
             painter.setPen(Qt::NoPen);
             painter.setBrush(QColor(255, 248, 250, alpha));
             painter.drawEllipse(QPointF(xBase + drift, y), radius, radius);
+        }
+        for (int i = 0; i < 13; ++i) {
+            const qreal seed = i * 0.754877666;
+            const qreal xBase = std::fmod(seed * w * 2.13 + 31.0, w);
+            const qreal speed = 10.0 + (i % 5) * 3.2;
+            const qreal y = h - std::fmod(seed * h + elapsed * speed, h);
+            const qreal drift = qSin(elapsed * 0.42 + seed * 15.0) * (12.0 + (i % 4) * 4.0);
+            const qreal radius = 2.4 + (i % 4) * 1.35;
+            const QPointF center(xBase + drift, y);
+            painter.setPen(QPen(QColor(255, 235, 242, 62 + (i % 3) * 16), 0.9));
+            painter.setBrush(QColor(255, 225, 235, 9 + (i % 3) * 4));
+            painter.drawEllipse(center, radius, radius);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(255, 255, 255, 72));
+            painter.drawEllipse(center + QPointF(-radius * 0.32, -radius * 0.34),
+                                qMax<qreal>(0.7, radius * 0.19), qMax<qreal>(0.7, radius * 0.19));
         }
     }
 
@@ -948,17 +966,34 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                         card->setIcon(QIcon(preview.scaled(QSize(236, 132), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation)));
                     previewReply->deleteLater();
                 });
-                connect(card, &QToolButton::clicked, dialog, [network, imageUrl, i, dialog, saveAndApply = saveAndApply] {
-                    auto* download = network->get(QNetworkRequest(imageUrl));
-                    QObject::connect(download, &QNetworkReply::finished, dialog, [download, dialog, saveAndApply, i] {
-                        const QByteArray bytes = download->readAll();
-                        if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
-                            QMessageBox::warning(dialog, QObject::tr("Wallpaper"), QObject::tr("Could not download this wallpaper."));
-                        } else {
-                            saveAndApply(bytes, QStringLiteral("volcano-") + QString::number(i + 1));
-                        }
-                        download->deleteLater();
+                connect(card, &QToolButton::clicked, dialog, [network, imageUrl, i, dialog, card, saveAndApply] {
+                    // Give the selected preview a quick, tactile zoom before applying it.
+                    auto* zoomIn = new QPropertyAnimation(card, "iconSize", card);
+                    zoomIn->setDuration(150);
+                    zoomIn->setStartValue(QSize(236, 132));
+                    zoomIn->setEndValue(QSize(246, 138));
+                    zoomIn->setEasingCurve(QEasingCurve::OutBack);
+                    auto* zoomOut = new QPropertyAnimation(card, "iconSize", card);
+                    zoomOut->setDuration(110);
+                    zoomOut->setStartValue(QSize(246, 138));
+                    zoomOut->setEndValue(QSize(236, 132));
+                    zoomOut->setEasingCurve(QEasingCurve::OutCubic);
+                    auto* sequence = new QSequentialAnimationGroup(card);
+                    sequence->addAnimation(zoomIn);
+                    sequence->addAnimation(zoomOut);
+                    connect(sequence, &QSequentialAnimationGroup::finished, card, [network, imageUrl, i, dialog, saveAndApply] {
+                        auto* download = network->get(QNetworkRequest(imageUrl));
+                        QObject::connect(download, &QNetworkReply::finished, dialog, [download, dialog, saveAndApply, i] {
+                            const QByteArray bytes = download->readAll();
+                            if (download->error() != QNetworkReply::NoError || bytes.isEmpty()) {
+                                QMessageBox::warning(dialog, QObject::tr("Wallpaper"), QObject::tr("Could not download this wallpaper."));
+                            } else {
+                                saveAndApply(bytes, QStringLiteral("volcano-") + QString::number(i + 1));
+                            }
+                            download->deleteLater();
+                        });
                     });
+                    sequence->start(QAbstractAnimation::DeleteWhenStopped);
                 });
             }
             grid->setColumnStretch(3, 1);
