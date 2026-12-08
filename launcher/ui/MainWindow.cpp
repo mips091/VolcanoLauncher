@@ -170,13 +170,20 @@ public:
         m_clock.start();
         auto* timer = new QTimer(this);
         // Keep ambient motion inexpensive on older dual/quad-core systems.
-        timer->setInterval(50);
+        timer->setInterval(100);
         connect(timer, &QTimer::timeout, this, [this] {
             const QWidget* host = qobject_cast<const QWidget*>(this->parent());
             if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
             update();
         });
-        timer->start();
+        connect(qApp, &QGuiApplication::applicationStateChanged, timer, [timer](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive)
+                timer->start();
+            else
+                timer->stop();
+        });
+        if (QGuiApplication::applicationState() == Qt::ApplicationActive)
+            timer->start();
     }
 
 protected:
@@ -196,7 +203,7 @@ protected:
         const qreal w = width();
         const qreal h = height();
         // Fine snowfall plus softly rising glass bubbles restore the ambient motion.
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < 3; ++i) {
             const qreal seed = i * 0.61803398875;
             const qreal xBase = std::fmod(seed * w * 1.73, w);
             const qreal speed = 13.0 + (i % 5) * 4.0;
@@ -208,7 +215,7 @@ protected:
             painter.setBrush(QColor(255, 248, 250, alpha));
             painter.drawEllipse(QPointF(xBase + drift, y), radius, radius);
         }
-        for (int i = 0; i < 7; ++i) {
+        for (int i = 0; i < 4; ++i) {
             const qreal seed = i * 0.754877666;
             const qreal xBase = std::fmod(seed * w * 2.13 + 31.0, w);
             const qreal speed = 10.0 + (i % 5) * 3.2;
@@ -247,6 +254,7 @@ public:
     void setWallpaper(const QString& path)
     {
         m_wallpaper = path.isEmpty() ? QPixmap() : QPixmap(path);
+        updateScaledWallpaper();
         update();
     }
 
@@ -255,6 +263,7 @@ protected:
     {
         if (watched == parent() && event->type() == QEvent::Resize) {
             setGeometry(static_cast<QWidget*>(parent())->rect());
+            updateScaledWallpaper();
             update();
         }
         return QWidget::eventFilter(watched, event);
@@ -272,14 +281,23 @@ protected:
             painter.fillRect(rect(), fallback);
             return;
         }
-        const QPixmap scaled = m_wallpaper.scaled(size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-        const int x = qMax(0, (scaled.width() - width()) / 2);
-        const int y = qMax(0, (scaled.height() - height()) / 2);
-        painter.drawPixmap(rect(), scaled, QRect(x, y, width(), height()));
+        const int x = qMax(0, (m_scaledWallpaper.width() - width()) / 2);
+        const int y = qMax(0, (m_scaledWallpaper.height() - height()) / 2);
+        painter.drawPixmap(rect(), m_scaledWallpaper, QRect(x, y, width(), height()));
     }
 
 private:
+    void updateScaledWallpaper()
+    {
+        if (m_wallpaper.isNull() || width() < 1 || height() < 1) {
+            m_scaledWallpaper = QPixmap();
+            return;
+        }
+        m_scaledWallpaper = m_wallpaper.scaled(size(), Qt::KeepAspectRatioByExpanding, Qt::FastTransformation);
+    }
+
     QPixmap m_wallpaper;
+    QPixmap m_scaledWallpaper;
 };
 
 class VolcanoClickSound final : public QObject {
@@ -556,12 +574,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 {
     ui->setupUi(this);
 
-    // The application-level filter also covers controls created in later dialogs.
-    static bool globalWobbleInstalled = false;
-    if (!globalWobbleInstalled) {
-        qApp->installEventFilter(new VolcanoGlobalWobbleFilter(qApp));
-        globalWobbleInstalled = true;
-    }
+    // Keep elastic effects scoped to the custom navigation dock. Installing a
+    // graphics effect on every settings control forces extra off-screen painting
+    // and wastes CPU on low-end systems. Native hover styles remain lightweight.
 
     // Keep every popup menu visually consistent with Volcano's rounded red glass UI.
     const QString volcanoMenuStyle = QStringLiteral(
