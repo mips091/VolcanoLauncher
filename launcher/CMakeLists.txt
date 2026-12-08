@@ -1418,9 +1418,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             VERBATIM
         )
         add_custom_target(volcano_rust_core DEPENDS "${VOLCANO_RUST_LIBRARY}")
-        add_dependencies(Launcher_logic volcano_rust_core)
-        target_compile_definitions(Launcher_logic PRIVATE VOLCANO_RUST_CORE)
-        target_link_libraries(Launcher_logic PRIVATE "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
         message(STATUS "Volcano Rust core enabled")
     else()
         message(WARNING "Cargo not found; building with the legacy C++ Java discovery only")
@@ -1429,6 +1426,11 @@ endif()
 
 # Add executable
 add_library(Launcher_logic STATIC ${LOGIC_SOURCES} ${LAUNCHER_SOURCES} ${LAUNCHER_UI} ${LAUNCHER_RESOURCES})
+if(TARGET volcano_rust_core)
+    add_dependencies(Launcher_logic volcano_rust_core)
+    target_compile_definitions(Launcher_logic PRIVATE VOLCANO_RUST_CORE)
+    target_link_libraries(Launcher_logic PRIVATE "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
+endif()
 target_include_directories(Launcher_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(Launcher_logic PUBLIC LAUNCHER_APPLICATION)
 
