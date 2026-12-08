@@ -1886,14 +1886,16 @@ MainWindow* Application::showMainWindow(bool minimized)
         // Start the animation after the main window is constructed, so GUI setup
         // cannot block the fade-in and cancel it with an overlapping fade-out.
         auto* fadeIn = new QPropertyAnimation(splash, "windowOpacity", splash);
-        fadeIn->setDuration(420);
+        fadeIn->setDuration(700);
         fadeIn->setStartValue(0.0);
         fadeIn->setEndValue(1.0);
         fadeIn->setEasingCurve(QEasingCurve::OutCubic);
         QObject::connect(fadeIn, &QPropertyAnimation::finished, splash, [splash] {
-            QTimer::singleShot(900, splash, [splash] {
+            // Give the animated logo, orbiting energy arcs and ember particles
+            // enough time to be seen before the graceful exit.
+            QTimer::singleShot(2200, splash, [splash] {
                 auto* fadeOut = new QPropertyAnimation(splash, "windowOpacity", splash);
-                fadeOut->setDuration(420);
+                fadeOut->setDuration(700);
                 fadeOut->setStartValue(splash->windowOpacity());
                 fadeOut->setEndValue(0.0);
                 fadeOut->setEasingCurve(QEasingCurve::InCubic);
