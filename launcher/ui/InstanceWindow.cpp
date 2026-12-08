@@ -62,6 +62,85 @@ InstanceWindow::InstanceWindow(BaseInstance* instance, QWidget* parent) : QMainW
         setWindowTitle(windowTitle);
     }
 
+    // Volcano crimson glass styling for the instance editor window.
+    setObjectName(QStringLiteral("volcanoInstanceEditor"));
+    setStyleSheet(R"(
+        QMainWindow#volcanoInstanceEditor { background: #19090e; color: #fff1f3; }
+        QMainWindow#volcanoInstanceEditor QWidget { color: #f7e9ed; }
+        QMainWindow#volcanoInstanceEditor QScrollArea,
+        QMainWindow#volcanoInstanceEditor QStackedWidget {
+            background: transparent; border: none;
+        }
+        QMainWindow#volcanoInstanceEditor QGroupBox {
+            background: rgba(54, 20, 34, 175);
+            border: 1px solid rgba(255, 112, 139, 90);
+            border-radius: 13px; margin-top: 12px; padding: 12px 9px 9px 9px;
+            font-weight: 650;
+        }
+        QMainWindow#volcanoInstanceEditor QGroupBox::title {
+            subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #ffb5c4;
+        }
+        QMainWindow#volcanoInstanceEditor QLineEdit,
+        QMainWindow#volcanoInstanceEditor QPlainTextEdit,
+        QMainWindow#volcanoInstanceEditor QTextEdit,
+        QMainWindow#volcanoInstanceEditor QComboBox,
+        QMainWindow#volcanoInstanceEditor QSpinBox,
+        QMainWindow#volcanoInstanceEditor QDoubleSpinBox {
+            background: rgba(25, 10, 17, 220); color: #fff1f3;
+            border: 1px solid rgba(255, 112, 139, 85);
+            border-radius: 9px; padding: 7px 9px; selection-background-color: #bd294f;
+        }
+        QMainWindow#volcanoInstanceEditor QLineEdit:focus,
+        QMainWindow#volcanoInstanceEditor QPlainTextEdit:focus,
+        QMainWindow#volcanoInstanceEditor QTextEdit:focus,
+        QMainWindow#volcanoInstanceEditor QComboBox:focus,
+        QMainWindow#volcanoInstanceEditor QSpinBox:focus,
+        QMainWindow#volcanoInstanceEditor QDoubleSpinBox:focus {
+            border: 1px solid rgba(255, 115, 145, 210);
+            background: rgba(43, 14, 26, 235);
+        }
+        QMainWindow#volcanoInstanceEditor QPushButton,
+        QMainWindow#volcanoInstanceEditor QToolButton {
+            background: rgba(255, 255, 255, 17); color: #fff1f3;
+            border: 1px solid rgba(255, 145, 166, 85);
+            border-radius: 10px; padding: 7px 13px;
+        }
+        QMainWindow#volcanoInstanceEditor QPushButton:hover,
+        QMainWindow#volcanoInstanceEditor QToolButton:hover {
+            background: rgba(190, 42, 78, 145);
+            border-color: rgba(255, 155, 176, 175);
+        }
+        QMainWindow#volcanoInstanceEditor QTabWidget::pane {
+            background: rgba(38, 17, 27, 210);
+            border: 1px solid rgba(255, 112, 139, 75); border-radius: 11px; padding: 5px;
+        }
+        QMainWindow#volcanoInstanceEditor QTabBar::tab {
+            background: rgba(52, 24, 36, 210); color: #e9cbd3;
+            border: 1px solid rgba(255, 112, 139, 45);
+            border-radius: 8px; padding: 7px 13px; margin: 3px;
+        }
+        QMainWindow#volcanoInstanceEditor QTabBar::tab:selected {
+            background: rgba(190, 42, 78, 205); color: white;
+            border-color: rgba(255, 150, 170, 150);
+        }
+        QMainWindow#volcanoInstanceEditor QCheckBox { spacing: 8px; }
+        QMainWindow#volcanoInstanceEditor QSlider::groove:horizontal {
+            height: 5px; background: rgba(255, 255, 255, 35); border-radius: 3px;
+        }
+        QMainWindow#volcanoInstanceEditor QSlider::handle:horizontal {
+            width: 14px; margin: -5px 0; border-radius: 7px;
+            background: #ed5478; border: 1px solid #ffb5c4;
+        }
+        QMainWindow#volcanoInstanceEditor QScrollBar:vertical {
+            width: 8px; background: transparent; margin: 2px;
+        }
+        QMainWindow#volcanoInstanceEditor QScrollBar::handle:vertical {
+            background: rgba(224, 76, 111, 145); border-radius: 4px; min-height: 24px;
+        }
+        QMainWindow#volcanoInstanceEditor QScrollBar::add-line:vertical,
+        QMainWindow#volcanoInstanceEditor QScrollBar::sub-line:vertical { height: 0; }
+    )");
+
     // Add page container
     {
         auto provider = std::make_shared<InstancePageProvider>(m_instance);
