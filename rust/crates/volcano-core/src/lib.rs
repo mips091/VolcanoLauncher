@@ -128,3 +128,51 @@ mod tests {
         assert!(discover_instances(&root).unwrap().is_empty());
     }
 }
+
+
+/// Find Java executables from PATH and common Linux/macOS installation roots.
+/// This is discovery only: it does not execute Java or change launcher settings.
+pub fn discover_java_runtimes() -> Vec<PathBuf> {
+    let executable = if cfg!(windows) { "java.exe" } else { "java" };
+    let mut candidates = Vec::new();
+
+    if let Some(path_value) = std::env::var_os("PATH") {
+        for directory in std::env::split_paths(&path_value) {
+            push_java_candidate(&mut candidates, directory.join(executable));
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    for root in [Path::new("/usr/lib/jvm"), Path::new("/usr/java"), Path::new("/opt/java")] {
+        if let Ok(entries) = fs::read_dir(root) {
+            for entry in entries.flatten() {
+                let directory = entry.path();
+                push_java_candidate(&mut candidates, directory.join("bin").join(executable));
+            }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let root = Path::new("/Library/Java/JavaVirtualMachines");
+        if let Ok(entries) = fs::read_dir(root) {
+            for entry in entries.flatten() {
+                let directory = entry.path().join("Contents").join("Home").join("bin");
+                push_java_candidate(&mut candidates, directory.join(executable));
+            }
+        }
+    }
+
+    candidates
+}
+
+fn push_java_candidate(candidates: &mut Vec<PathBuf>, candidate: PathBuf) {
+    if !candidate.is_file() {
+        return;
+    }
+
+    let normalized = candidate.canonicalize().unwrap_or(candidate);
+    if !candidates.contains(&normalized) {
+        candidates.push(normalized);
+    }
+}
