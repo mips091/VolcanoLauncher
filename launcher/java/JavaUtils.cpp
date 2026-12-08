@@ -47,6 +47,14 @@
 #include "java/JavaInstallList.h"
 #include "java/JavaUtils.h"
 
+#ifdef VOLCANO_RUST_CORE
+#include <string>
+extern "C" {
+size_t volcano_java_runtime_count();
+size_t volcano_java_runtime_path(size_t index, unsigned char* buffer, size_t capacity);
+}
+#endif
+
 #define IBUS "@im=ibus"
 
 JavaUtils::JavaUtils() {}
@@ -489,6 +497,19 @@ QList<QString> JavaUtils::FindJavaPaths()
 
     javas.append(getMinecraftJavaBundle());
     javas.append(getPrismJavaBundle());
+#ifdef VOLCANO_RUST_CORE
+    // Rust performs an additional PATH and common-install-root scan. Keep the
+    // existing platform scan as a compatibility fallback during migration.
+    const size_t rustJavaCount = volcano_java_runtime_count();
+    for (size_t i = 0; i < rustJavaCount; ++i) {
+        const size_t length = volcano_java_runtime_path(i, nullptr, 0);
+        if (length == 0)
+            continue;
+        std::string path(length, '\\0');
+        volcano_java_runtime_path(i, reinterpret_cast<unsigned char*>(path.data()), path.size());
+        javas.append(QString::fromUtf8(path.data(), static_cast<int>(path.size())));
+    }
+#endif
     javas = addJavasFromEnv(javas);
     javas.removeDuplicates();
     return javas;
