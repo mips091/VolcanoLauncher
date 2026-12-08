@@ -218,7 +218,8 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     {
         // FIXME: unused
         // QSize textSize = viewItemTextSize ( &opt );
-        drawSelectionRect(painter, opt, textHighlightRect);
+        if (!hoveredItem)
+            drawSelectionRect(painter, opt, textHighlightRect);
         /*
         QPalette::ColorGroup cg;
         QStyleOptionViewItem opt2(opt);
