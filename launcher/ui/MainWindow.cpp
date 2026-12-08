@@ -96,6 +96,8 @@
 #include <QAudioOutput>
 #include <QSoundEffect>
 #include <QAbstractButton>
+#include <QComboBox>
+#include <QTabBar>
 #include <QGraphicsDropShadowEffect>
 #include <QtMath>
 #include <QNetworkAccessManager>
@@ -495,6 +497,39 @@ private:
     bool m_hovered = false;
 };
 
+
+// Apply the same elastic response across the launcher's interactive controls,
+// including controls created later inside settings and other dialogs.
+class VolcanoGlobalWobbleFilter final : public QObject
+{
+public:
+    explicit VolcanoGlobalWobbleFilter(QObject* parent = nullptr) : QObject(parent) {}
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() != QEvent::Enter && event->type() != QEvent::HoverEnter)
+            return QObject::eventFilter(watched, event);
+
+        auto* widget = qobject_cast<QWidget*>(watched);
+        if (!widget || !widget->isEnabled() || widget->graphicsEffect())
+            return QObject::eventFilter(watched, event);
+
+        const bool interactive =
+            qobject_cast<QAbstractButton*>(widget) ||
+            qobject_cast<QComboBox*>(widget) ||
+            qobject_cast<QSlider*>(widget) ||
+            qobject_cast<QLineEdit*>(widget) ||
+            qobject_cast<QTabBar*>(widget);
+
+        if (interactive) {
+            auto* effect = new VolcanoWobbleEffect(widget);
+            effect->wobble();
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
+
 namespace {
 QString profileInUseFilter(const QString& profile, bool used)
 {
@@ -509,6 +544,13 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // The application-level filter also covers controls created in later dialogs.
+    static bool globalWobbleInstalled = false;
+    if (!globalWobbleInstalled) {
+        qApp->installEventFilter(new VolcanoGlobalWobbleFilter(qApp));
+        globalWobbleInstalled = true;
+    }
 
     // Keep every popup menu visually consistent with Volcano's rounded red glass UI.
     const QString volcanoMenuStyle = QStringLiteral(
