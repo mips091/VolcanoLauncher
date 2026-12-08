@@ -1251,8 +1251,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-radius: 15px; background: rgba(255, 255, 255, 12);
             }
             QToolButton#volcanoGlassNavItem:hover {
-                color: white; background: rgba(255, 255, 255, 38);
-                border: 1px solid rgba(255, 255, 255, 105);
+                color: white;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 105, 120, 205),
+                    stop:0.48 rgba(220, 28, 52, 190),
+                    stop:1 rgba(130, 10, 32, 175));
+                border: 1px solid rgba(255, 160, 170, 190);
+                border-top: 1px solid rgba(255, 225, 228, 225);
             }
             QToolButton#volcanoGlassNavActive {
                 color: white;
