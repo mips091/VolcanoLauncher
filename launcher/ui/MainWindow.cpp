@@ -1757,39 +1757,38 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         topPlayButton->setMinimumHeight(42);
         topPlayButton->setMinimumWidth(112);
         topPlayButton->setCursor(Qt::PointingHandCursor);
-        topPlayButton->setStyleSheet(QStringLiteral(R"(
-            QToolButton#volcanoHeaderPlayButton {
-                color: #fffafa; font-size: 14px; font-weight: 800; padding: 9px 17px;
-                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 rgba(255, 255, 255, 42),
-                    stop:0.10 rgba(255, 255, 255, 12),
-                    stop:0.38 rgba(145, 12, 34, 142),
-                    stop:1 rgba(38, 3, 14, 205));
-                border: 1px solid rgba(255, 255, 255, 105);
-                border-top: 1px solid rgba(255, 255, 255, 220);
-                border-radius: 16px;
+        const QString headerActionStyle = QStringLiteral(R"(
+            QToolButton#volcanoHeaderPlayButton, QPushButton#volcanoGlassPrimary {
+                color: #fffafa;
+                font-size: 13px;
+                font-weight: 800;
+                padding: 9px 16px;
+                background: rgba(105, 15, 34, 155);
+                border: 1px solid rgba(255, 205, 215, 95);
+                border-top: 1px solid rgba(255, 235, 240, 145);
+                border-radius: 14px;
             }
-            QToolButton#volcanoHeaderPlayButton:hover {
-                background: qradialgradient(cx:0.22, cy:0.12, radius:1.2,
-                    stop:0 rgba(255, 255, 255, 92),
-                    stop:0.2 rgba(255, 255, 255, 34),
-                    stop:0.5 rgba(150, 10, 28, 132),
-                    stop:1 rgba(58, 3, 14, 112));
-                border: 1px solid rgba(255, 255, 255, 88);
-                border-top: 1px solid rgba(255, 255, 255, 175);
+            QToolButton#volcanoHeaderPlayButton:hover, QPushButton#volcanoGlassPrimary:hover {
+                background: rgba(165, 25, 52, 190);
+                border: 1px solid rgba(255, 225, 232, 155);
+                border-top: 1px solid rgba(255, 245, 248, 210);
             }
-            QToolButton#volcanoHeaderPlayButton:pressed {
+            QToolButton#volcanoHeaderPlayButton:pressed, QPushButton#volcanoGlassPrimary:pressed {
                 background: rgba(75, 5, 22, 210);
-                border: 1px solid rgba(255, 255, 255, 115);
+                border: 1px solid rgba(255, 210, 220, 125);
             }
             QToolButton#volcanoHeaderPlayButton:disabled {
-                color: rgba(255,235,239,110); background: rgba(90,35,49,115);
+                color: rgba(255,235,239,110);
+                background: rgba(90,35,49,115);
                 border-color: rgba(255,190,205,45);
             }
             QToolButton#volcanoHeaderPlayButton::menu-button {
-                width: 19px; border-left: 1px solid rgba(255,220,228,85);
+                width: 19px;
+                border-left: 1px solid rgba(255,220,228,85);
             }
-        )"));
+        )");
+        topPlayButton->setStyleSheet(headerActionStyle);
+        addInstanceButton->setStyleSheet(headerActionStyle);
         centerHeader->addWidget(topPlayButton);
 
         auto* addInstanceButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), center);
