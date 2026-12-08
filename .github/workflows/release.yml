@@ -94,7 +94,7 @@ jobs:
 
       - name: Rebrand release assets
         run: |
-          for f in VolcanoLauncher-*; do
+          for f in FreesmLauncher-*; do
             [ -f "$f" ] || continue
             mv "$f" "${f/FreesmLauncher/VolcanoLauncher}"
           done
