@@ -87,7 +87,7 @@ in
     paths = [launcher];
     nativeBuildInputs = [kdePackages.wrapQtAppsHook];
     buildInputs = with kdePackages;
-      [qtbase qtsvg qtmultimedia]
+      [qtbase qtsvg qtmultimedia qtwebengine]
       ++ lib.optional (lib.versionAtLeast qtbase.version "6" && isLinux) qtwayland;
 
     postBuild = ''
