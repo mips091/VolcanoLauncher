@@ -120,6 +120,7 @@
 #include <cmath>
 #include <functional>
 #include <QPixmap>
+#include <QImageReader>
 #include <memory>
 
 namespace {
@@ -844,12 +845,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     ? picker.selectedFiles() : QStringList{};
                 if (selectedFiles.isEmpty()) return;
                 const QString file = selectedFiles.first();
-                if (QFileInfo(file).suffix().compare(QStringLiteral("png"), Qt::CaseInsensitive) != 0) {
+
+                // Validate the image data instead of its filename extension.
+                // Some Linux file dialogs return paths whose suffix differs
+                // from the selected filter even when the file is a valid PNG.
+                QImageReader imageReader(file);
+                imageReader.setDecideFormatFromContent(true);
+                const QImage skinImage = imageReader.read();
+                if (skinImage.isNull() || imageReader.format().toLower() != QByteArrayLiteral("png")) {
                     QMessageBox::warning(dialog, QObject::tr("Unsupported image"),
-                        QObject::tr("Please choose a PNG skin image."));
+                        QObject::tr("The selected file could not be read as a PNG image."));
                     return;
                 }
-                QPixmap texture(file);
+                QPixmap texture = QPixmap::fromImage(skinImage);
                 if (texture.isNull() || !((texture.width() == 64 && (texture.height() == 64 || texture.height() == 32)) ||
                                           (texture.width() == 128 && texture.height() == 128))) {
                     QMessageBox::warning(dialog, QObject::tr("Invalid skin"),
