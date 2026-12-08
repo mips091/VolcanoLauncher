@@ -37,6 +37,9 @@
 #include "ui_CustomPage.h"
 
 #include <QTabBar>
+#include <QScrollArea>
+#include <QAbstractItemView>
+#include <QFrame>
 
 #include "Application.h"
 #include "Filter.h"
@@ -54,6 +57,36 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
         QWidget#volcanoCustomInstancePage {
             color: #fff1f3;
             background: transparent;
+        }
+        QWidget#volcanoCustomInstancePage QWidget#content,
+        QWidget#volcanoCustomInstancePage QScrollArea#scrollArea,
+        QWidget#volcanoCustomInstancePage QScrollArea#scrollArea > QWidget,
+        QWidget#volcanoCustomInstancePage QScrollArea#scrollArea > QWidget > QWidget {
+            color: #fff1f3;
+            background: transparent;
+            border: none;
+        }
+        QWidget#volcanoCustomInstancePage VersionSelectWidget {
+            color: #fff1f3;
+            background: transparent;
+            border: none;
+        }
+        QWidget#volcanoCustomInstancePage VersionSelectWidget QAbstractItemView,
+        QWidget#volcanoCustomInstancePage VersionSelectWidget QListView,
+        QWidget#volcanoCustomInstancePage VersionSelectWidget QTreeView,
+        QWidget#volcanoCustomInstancePage VersionSelectWidget QTableView {
+            color: #fff1f3;
+            background: rgba(18, 9, 16, 150);
+            alternate-background-color: rgba(255, 235, 240, 10);
+            selection-background-color: rgba(190, 30, 65, 185);
+            selection-color: #ffffff;
+            border: 1px solid rgba(255, 205, 215, 48);
+            border-radius: 10px;
+        }
+        QWidget#volcanoCustomInstancePage QFrame,
+        QWidget#volcanoCustomInstancePage QAbstractScrollArea {
+            background: transparent;
+            border-color: rgba(255, 205, 215, 42);
         }
         QWidget#volcanoCustomInstancePage QGroupBox {
             color: #fff1f3; background: rgba(255,235,240,13);
@@ -108,6 +141,39 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
             background: rgba(255,190,205,105); border-radius: 4px; min-height: 24px;
         }
     )"));
+
+    // Qt's scroll-area viewport and the embedded version widgets paint their
+    // own platform palette unless explicitly made transparent.
+    ui->scrollArea->setFrameShape(QFrame::NoFrame);
+    ui->scrollArea->setAutoFillBackground(false);
+    ui->scrollArea->viewport()->setAutoFillBackground(false);
+    ui->scrollArea->viewport()->setAttribute(Qt::WA_TranslucentBackground, true);
+    ui->scrollArea->viewport()->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
+    if (auto* content = ui->scrollArea->widget()) {
+        content->setAutoFillBackground(false);
+        content->setAttribute(Qt::WA_TranslucentBackground, true);
+        content->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
+    }
+    for (auto* versionWidget : {ui->versionList, ui->loaderVersionList}) {
+        versionWidget->setAutoFillBackground(false);
+        versionWidget->setAttribute(Qt::WA_TranslucentBackground, true);
+        versionWidget->setStyleSheet(QStringLiteral(R"(
+            VersionSelectWidget { color: #fff1f3; background: transparent; border: none; }
+            QWidget { color: #fff1f3; background: transparent; }
+            QAbstractItemView {
+                color: #fff1f3; background: rgba(18,9,16,150);
+                alternate-background-color: rgba(255,235,240,10);
+                selection-background-color: rgba(190,30,65,185);
+                selection-color: white; border: 1px solid rgba(255,205,215,48);
+                border-radius: 10px;
+            }
+            QHeaderView::section {
+                color: #ffdce4; background: rgba(80,18,37,170);
+                border: none; padding: 6px;
+            }
+        )"));
+    }
+
     connect(ui->versionList, &VersionSelectWidget::selectedVersionChanged, this, &CustomPage::setSelectedVersion);
     filterChanged();
     connect(ui->alphaFilter, &QCheckBox::stateChanged, this, &CustomPage::filterChanged);
