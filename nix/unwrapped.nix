@@ -65,6 +65,7 @@ in
           ghc_filesystem
           kdePackages.qtbase
           kdePackages.qtmultimedia
+          kdePackages.qtwebengine
           kdePackages.qtnetworkauth
           kdePackages.quazip
           libarchive
