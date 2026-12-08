@@ -61,6 +61,8 @@
 #include <QFont>
 #include <QColor>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QtMath>
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -181,6 +183,80 @@
 
 #define STRINGIFY(x) #x
 #define TOSTRING(x) STRINGIFY(x)
+
+class VolcanoAnimatedSplash final : public QSplashScreen {
+public:
+    explicit VolcanoAnimatedSplash(const QPixmap& pixmap, Qt::WindowFlags flags)
+        : QSplashScreen(pixmap, flags)
+    {
+        m_clock.start();
+        auto* ticker = new QTimer(this);
+        ticker->setInterval(33);
+        connect(ticker, &QTimer::timeout, this, qOverload<>(&QWidget::update));
+        ticker->start();
+    }
+
+protected:
+    void drawContents(QPainter* painter) override
+    {
+        const qreal t = m_clock.elapsed() / 1000.0;
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+
+        // Slowly orbiting crimson energy rings around the logo.
+        const QPointF center(280, 98);
+        for (int ring = 0; ring < 3; ++ring) {
+            const qreal phase = t * (ring % 2 == 0 ? 34.0 : -25.0) + ring * 78.0;
+            QRectF bounds(center.x() - 56 - ring * 9, center.y() - 56 - ring * 9,
+                          112 + ring * 18, 112 + ring * 18);
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(QColor(255, 74, 111, 48 + ring * 13), 1.3));
+            painter->drawArc(bounds, int(phase * 16), 92 * 16);
+            painter->drawArc(bounds, int((phase + 180) * 16), 34 * 16);
+        }
+
+        // Floating embers and short light trails.
+        for (int i = 0; i < 22; ++i) {
+            const qreal seed = i * 2.399963;
+            const qreal x = 42 + qAbs(qSin(seed * 3.1)) * 476 + qSin(t * 0.8 + seed) * 9;
+            const qreal travel = std::fmod(i * 19.0 + t * (18.0 + (i % 4) * 5.0), 250.0);
+            const qreal y = 270 - travel;
+            const qreal radius = 1.1 + (i % 3) * 0.55;
+            const int alpha = 55 + int((qSin(t * 2.0 + seed) + 1.0) * 55);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor(255, 83, 112, alpha));
+            painter->drawEllipse(QPointF(x, y), radius, radius);
+            if (i % 4 == 0) {
+                painter->setPen(QPen(QColor(255, 93, 121, alpha / 2), 1.0));
+                painter->drawLine(QPointF(x, y + 7), QPointF(x, y + 15));
+            }
+        }
+
+        // Moving glossy sweep across the lower loading accent.
+        const qreal sweep = std::fmod(t * 125.0, 116.0) - 18.0;
+        QLinearGradient bar(222 + sweep, 0, 250 + sweep, 0);
+        bar.setColorAt(0.0, QColor(255, 255, 255, 0));
+        bar.setColorAt(0.5, QColor(255, 205, 215, 220));
+        bar.setColorAt(1.0, QColor(255, 255, 255, 0));
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(bar);
+        painter->drawRoundedRect(QRectF(222, 250, 116, 4), 2, 2);
+
+        // Soft breathing halo behind the brand mark.
+        const int glowAlpha = 18 + int((qSin(t * 2.2) + 1.0) * 13);
+        QRadialGradient halo(center, 74);
+        halo.setColorAt(0.0, QColor(255, 49, 91, glowAlpha));
+        halo.setColorAt(1.0, QColor(255, 49, 91, 0));
+        painter->setBrush(halo);
+        painter->drawEllipse(center, 74, 74);
+
+        painter->restore();
+    }
+
+private:
+    QElapsedTimer m_clock;
+};
 
 static const QLatin1String liveCheckFile("live.check");
 
@@ -1790,7 +1866,7 @@ MainWindow* Application::showMainWindow(bool minimized)
             painter.drawRoundedRect(QRectF(240, 251, 80, 3), 1.5, 1.5);
         }
 
-        auto* splash = new QSplashScreen(splashPixmap, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
+        auto* splash = new VolcanoAnimatedSplash(splashPixmap, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
         splash->setAttribute(Qt::WA_DeleteOnClose);
         splash->setWindowOpacity(0.0);
         splash->show();
