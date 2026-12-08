@@ -100,6 +100,7 @@
 #include <array>
 #include <iostream>
 #include <mutex>
+#include <cmath>
 
 #include <QAccessible>
 #include <QCommandLineParser>
@@ -192,7 +193,7 @@ public:
         m_clock.start();
         auto* ticker = new QTimer(this);
         ticker->setInterval(33);
-        connect(ticker, &QTimer::timeout, this, qOverload<>(&QWidget::update));
+        connect(ticker, &QTimer::timeout, this, [this] { update(); });
         ticker->start();
     }
 
@@ -244,7 +245,7 @@ protected:
         painter->drawRoundedRect(QRectF(222, 250, 116, 4), 2, 2);
 
         // Soft breathing halo behind the brand mark.
-        const int glowAlpha = 18 + int((qSin(t * 2.2) + 1.0) * 13);
+        const int glowAlpha = 8 + int((qSin(t * 2.2) + 1.0) * 7);
         QRadialGradient halo(center, 74);
         halo.setColorAt(0.0, QColor(255, 49, 91, glowAlpha));
         halo.setColorAt(1.0, QColor(255, 49, 91, 0));
