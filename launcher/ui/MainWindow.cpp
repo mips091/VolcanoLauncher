@@ -631,6 +631,53 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto accountMenuButton = dynamic_cast<QToolButton*>(ui->mainToolBar->widgetForAction(ui->actionAccountsButton));
         accountMenuButton->setPopupMode(QToolButton::InstantPopup);
 
+        // A dedicated top-toolbar Play control: the main button launches the
+        // selected instance directly, while its arrow keeps the launch-options menu.
+        ui->actionLaunchInstance->setText(tr("Play"));
+        ui->actionLaunchInstance->setIcon(QIcon::fromTheme(QStringLiteral("media-playback-start")));
+        ui->mainToolBar->insertAction(ui->actionFoldersButton, ui->actionLaunchInstance);
+        if (auto* playButton = qobject_cast<QToolButton*>(ui->mainToolBar->widgetForAction(ui->actionLaunchInstance))) {
+            playButton->setObjectName(QStringLiteral("volcanoTopPlayButton"));
+            playButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+            playButton->setPopupMode(QToolButton::MenuButtonPopup);
+            playButton->setIconSize(QSize(19, 19));
+            playButton->setMinimumHeight(36);
+            playButton->setCursor(Qt::PointingHandCursor);
+            playButton->setStyleSheet(QStringLiteral(R"(
+                QToolButton#volcanoTopPlayButton {
+                    color: #fff8fa;
+                    font-weight: 700;
+                    letter-spacing: 0.4px;
+                    padding: 7px 17px;
+                    border: 1px solid rgba(255, 190, 205, 150);
+                    border-radius: 12px;
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                        stop:0 #e94b68, stop:1 #a90e35);
+                }
+                QToolButton#volcanoTopPlayButton:hover {
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                        stop:0 #ff6680, stop:1 #c51b46);
+                    border-color: rgba(255, 225, 232, 220);
+                }
+                QToolButton#volcanoTopPlayButton:pressed {
+                    background: #850b2b;
+                    padding-top: 8px;
+                    padding-bottom: 6px;
+                }
+                QToolButton#volcanoTopPlayButton:disabled {
+                    color: rgba(255, 235, 239, 105);
+                    background: rgba(90, 35, 49, 110);
+                    border-color: rgba(255, 190, 205, 45);
+                }
+                QToolButton#volcanoTopPlayButton::menu-button {
+                    width: 20px;
+                    border-left: 1px solid rgba(255, 220, 228, 85);
+                    border-top-right-radius: 11px;
+                    border-bottom-right-radius: 11px;
+                }
+            )"));
+        }
+
         auto exportInstanceMenu = new QMenu(this);
         exportInstanceMenu->addAction(ui->actionExportInstanceZip);
         exportInstanceMenu->addAction(ui->actionExportInstanceMrPack);
