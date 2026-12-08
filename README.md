@@ -20,22 +20,9 @@ It is built on the Freesm Launcher / Prism Launcher codebase and keeps the upstr
 
 ## Screenshots
 
-Take a look at the launcher interface and its features.
-
 <p align="center">
-  <img src="docs/assets/screenshots/home/base.webp" alt="Volcano Launcher home screen" width="48%">
-  <img src="docs/assets/screenshots/home/opacity.webp" alt="Launcher home screen with transparency" width="48%">
+  <em>Screenshot previews are temporarily disabled while the Volcano Launcher interface is being updated.</em>
 </p>
-<p align="center">
-  <img src="docs/assets/screenshots/instance/add.webp" alt="Add instance window" width="48%">
-  <img src="docs/assets/screenshots/instance/settings.webp" alt="Instance settings window" width="48%">
-</p>
-<p align="center">
-  <img src="docs/assets/screenshots/settings/accounts.webp" alt="Account settings" width="48%">
-  <img src="docs/assets/screenshots/settings/theme.webp" alt="Appearance and theme settings" width="48%">
-</p>
-
-> Want to see a particular feature or screen here? Contributions with updated screenshots are welcome.
 
 ## Highlights
 
