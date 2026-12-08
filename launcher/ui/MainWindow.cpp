@@ -165,7 +165,7 @@ public:
         m_clock.start();
         auto* timer = new QTimer(this);
         // Keep ambient motion inexpensive on older dual/quad-core systems.
-        timer->setInterval(120);
+        timer->setInterval(220);
         connect(timer, &QTimer::timeout, this, [this] {
             const QWidget* host = qobject_cast<const QWidget*>(this->parent());
             if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
@@ -191,7 +191,7 @@ protected:
         const qreal w = width();
         const qreal h = height();
         // Fine snowfall plus softly rising glass bubbles restore the ambient motion.
-        for (int i = 0; i < 10; ++i) {
+        for (int i = 0; i < 6; ++i) {
             const qreal seed = i * 0.61803398875;
             const qreal xBase = std::fmod(seed * w * 1.73, w);
             const qreal speed = 13.0 + (i % 5) * 4.0;
@@ -203,7 +203,7 @@ protected:
             painter.setBrush(QColor(255, 248, 250, alpha));
             painter.drawEllipse(QPointF(xBase + drift, y), radius, radius);
         }
-        for (int i = 0; i < 13; ++i) {
+        for (int i = 0; i < 7; ++i) {
             const qreal seed = i * 0.754877666;
             const qreal xBase = std::fmod(seed * w * 2.13 + 31.0, w);
             const qreal speed = 10.0 + (i % 5) * 3.2;
@@ -1214,6 +1214,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view = new InstanceView(ui->centralWidget);
 
         view->setSelectionMode(QAbstractItemView::SingleSelection);
+        view->setMouseTracking(true);
+        view->viewport()->setMouseTracking(true);
+        view->setAttribute(Qt::WA_Hover, true);
         // FIXME: leaks ListViewDelegate
         auto delegate = new ListViewDelegate(this);
         view->setItemDelegate(delegate);
@@ -1476,6 +1479,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandRow->addStretch(1);
         auto* brandCaption = new QLabel(tr("A MINECRAFT LAUNCHER, FOCUSED ON PERFORMANCE AND UTILITY"), sidebar);
         brandCaption->setObjectName(QStringLiteral("volcanoGlassCaption"));
+        brandCaption->setWordWrap(true);
+        brandCaption->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         sideLayout->addLayout(brandRow);
         sideLayout->addWidget(brandCaption);
         sideLayout->addSpacing(22);
@@ -1542,6 +1547,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         heading->setObjectName(QStringLiteral("volcanoGlassTitle"));
         auto* subtitle = new QLabel(tr("Your worlds, modpacks and tools in one place"), center);
         subtitle->setObjectName(QStringLiteral("volcanoGlassSubtitle"));
+        subtitle->setWordWrap(true);
+        subtitle->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         headingBox->addWidget(eyebrow);
         headingBox->addWidget(heading);
         headingBox->addWidget(subtitle);
@@ -1559,6 +1566,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         libraryTitle->setObjectName(QStringLiteral("volcanoGlassSectionTitle"));
         auto* libraryHint = new QLabel(tr("Choose an instance to view its controls"), center);
         libraryHint->setObjectName(QStringLiteral("volcanoGlassHint"));
+        libraryHint->setWordWrap(true);
+        libraryHint->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         libraryHeader->addWidget(libraryTitle);
         libraryHeader->addStretch(1);
         libraryHeader->addWidget(libraryHint);
