@@ -575,8 +575,8 @@ protected:
         if (auto* effect = dynamic_cast<VolcanoWobbleEffect*>(widget->graphicsEffect())) {
             effect->wobble();
         } else if (!widget->graphicsEffect()) {
-            auto* effect = new VolcanoWobbleEffect(widget);
-            effect->wobble();
+            auto* newEffect = new VolcanoWobbleEffect(widget);
+            newEffect->wobble();
         }
         return QObject::eventFilter(watched, event);
     }
