@@ -1686,13 +1686,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         topPlayButton->setDefaultAction(ui->actionLaunchInstance);
         topPlayButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         topPlayButton->setPopupMode(QToolButton::MenuButtonPopup);
-        topPlayButton->setIconSize(QSize(19, 19));
-        topPlayButton->setMinimumHeight(38);
+        topPlayButton->setIconSize(QSize(21, 21));
+        topPlayButton->setMinimumHeight(42);
+        topPlayButton->setMinimumWidth(112);
         topPlayButton->setCursor(Qt::PointingHandCursor);
         topPlayButton->setStyleSheet(QStringLiteral(R"(
             QToolButton#volcanoHeaderPlayButton {
-                color: #fff8fa; font-weight: 700; padding: 8px 17px;
-                border: 1px solid rgba(255,190,205,155); border-radius: 12px;
+                color: #fff8fa; font-size: 14px; font-weight: 750; padding: 9px 20px;
+                border: 1px solid rgba(255,190,205,175); border-radius: 13px;
                 background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ed526e,stop:1 #a90e35);
             }
             QToolButton#volcanoHeaderPlayButton:hover {
