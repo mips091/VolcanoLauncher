@@ -8,5 +8,6 @@ description = "Lightweight platform and instance primitives for Volcano Launcher
 [lib]
 name = "volcano_core"
 path = "src/lib.rs"
+crate-type = ["rlib", "staticlib"]
 
 [dependencies]
