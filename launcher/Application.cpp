@@ -53,6 +53,10 @@
 #include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
+
+#include <QSplashScreen>
+#include <QPainter>
+#include <QPropertyAnimation>
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -1742,6 +1746,58 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->raise();
         m_mainWindow->activateWindow();
     } else {
+        // Branded startup splash: keep it lightweight and render the actual app icon.
+        QPixmap splashPixmap(560, 300);
+        splashPixmap.fill(Qt::transparent);
+        {
+            QPainter painter(&splashPixmap);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(12, 10, 16));
+            painter.drawRoundedRect(QRectF(1, 1, 558, 298), 24, 24);
+            QLinearGradient glow(0, 0, 560, 300);
+            glow.setColorAt(0.0, QColor(118, 20, 43, 145));
+            glow.setColorAt(0.55, QColor(48, 12, 25, 65));
+            glow.setColorAt(1.0, QColor(12, 10, 16, 0));
+            painter.setBrush(glow);
+            painter.drawRoundedRect(QRectF(1, 1, 558, 298), 24, 24);
+            painter.setPen(QPen(QColor(255, 104, 128, 95), 1));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRoundedRect(QRectF(1, 1, 558, 298), 24, 24);
+
+            const QPixmap mark = logo().pixmap(QSize(92, 92));
+            if (!mark.isNull())
+                painter.drawPixmap(QRect(234, 48, 92, 92), mark);
+            painter.setPen(QColor(255, 245, 247));
+            QFont titleFont = painter.font();
+            titleFont.setPixelSize(30);
+            titleFont.setWeight(QFont::Bold);
+            titleFont.setLetterSpacing(QFont::AbsoluteSpacing, 4.0);
+            painter.setFont(titleFont);
+            painter.drawText(QRect(30, 153, 500, 48), Qt::AlignCenter, QStringLiteral("VOLCANO"));
+            painter.setPen(QColor(220, 185, 194));
+            QFont subtitleFont = painter.font();
+            subtitleFont.setPixelSize(11);
+            subtitleFont.setWeight(QFont::Medium);
+            subtitleFont.setLetterSpacing(QFont::AbsoluteSpacing, 2.0);
+            painter.setFont(subtitleFont);
+            painter.drawText(QRect(30, 204, 500, 24), Qt::AlignCenter, QStringLiteral("MINECRAFT LAUNCHER"));
+            painter.setPen(QColor(255, 105, 130, 210));
+            painter.drawRoundedRect(QRectF(240, 251, 80, 3), 1.5, 1.5);
+        }
+
+        auto* splash = new QSplashScreen(splashPixmap, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint);
+        splash->setAttribute(Qt::WA_DeleteOnClose);
+        splash->setWindowOpacity(0.0);
+        splash->show();
+        auto* fadeIn = new QPropertyAnimation(splash, "windowOpacity", splash);
+        fadeIn->setDuration(260);
+        fadeIn->setStartValue(0.0);
+        fadeIn->setEndValue(1.0);
+        fadeIn->setEasingCurve(QEasingCurve::OutCubic);
+        fadeIn->start();
+        QApplication::processEvents();
+
         m_mainWindow = new MainWindow();
         m_mainWindow->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowState").toString().toUtf8()));
         m_mainWindow->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8()));
@@ -1751,6 +1807,17 @@ MainWindow* Application::showMainWindow(bool minimized)
         } else {
             m_mainWindow->show();
         }
+
+        // Let the main window appear before fading the splash away.
+        QTimer::singleShot(180, splash, [splash] {
+            auto* fadeOut = new QPropertyAnimation(splash, "windowOpacity", splash);
+            fadeOut->setDuration(300);
+            fadeOut->setStartValue(splash->windowOpacity());
+            fadeOut->setEndValue(0.0);
+            fadeOut->setEasingCurve(QEasingCurve::InCubic);
+            QObject::connect(fadeOut, &QPropertyAnimation::finished, splash, &QWidget::close);
+            fadeOut->start();
+        });
 
         m_mainWindow->checkInstancePathForProblems();
         connect(this, &Application::updateAllowedChanged, m_mainWindow, &MainWindow::updatesAllowedChanged);
