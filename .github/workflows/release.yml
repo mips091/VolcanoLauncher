@@ -44,18 +44,13 @@ jobs:
       - name: Package artifacts properly
         run: |
           mv ${{ github.workspace }}/VolcanoLauncher-source VolcanoLauncher-${{ env.VERSION }}
-          mv VolcanoLauncher-Linux-Qt6-Portable*/VolcanoLauncher-portable.tar.gz VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv VolcanoLauncher-Linux-aarch64-Qt6-Portable*/VolcanoLauncher-portable.tar.gz VolcanoLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv VolcanoLauncher-*.AppImage/VolcanoLauncher-*-x86_64.AppImage VolcanoLauncher-Linux-x86_64.AppImage
-          mv VolcanoLauncher-*.AppImage.zsync/VolcanoLauncher-*-x86_64.AppImage.zsync VolcanoLauncher-Linux-x86_64.AppImage.zsync
-          mv VolcanoLauncher-*.AppImage/VolcanoLauncher-*-aarch64.AppImage VolcanoLauncher-Linux-aarch64.AppImage
-          mv VolcanoLauncher-*.AppImage.zsync/VolcanoLauncher-*-aarch64.AppImage.zsync VolcanoLauncher-Linux-aarch64.AppImage.zsync
-          mv VolcanoLauncher-macOS*/FreesmLauncher.zip VolcanoLauncher-macOS-${{ env.VERSION }}.zip
-          mv VolcanoLauncher-macOS*/FreesmLauncher.dmg VolcanoLauncher-macOS-${{ env.VERSION }}.dmg
+          mv FreesmLauncher-Linux-Qt6-Portable*/VolcanoLauncher-portable.tar.gz VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv FreesmLauncher-*.AppImage/VolcanoLauncher-*-x86_64.AppImage VolcanoLauncher-Linux-x86_64.AppImage
+          mv FreesmLauncher-*.AppImage.zsync/VolcanoLauncher-*-x86_64.AppImage.zsync VolcanoLauncher-Linux-x86_64.AppImage.zsync
 
           tar --exclude='.git' -czf VolcanoLauncher-${{ env.VERSION }}.tar.gz VolcanoLauncher-${{ env.VERSION }}
 
-          for d in VolcanoLauncher-Windows-MSVC*; do
+          for d in FreesmLauncher-Windows-MSVC*; do
             cd "${d}" || continue
             LEGACY="$(echo -n ${d} | grep -o Legacy || true)"
             ARM64="$(echo -n ${d} | grep -o arm64 || true)"
@@ -65,7 +60,7 @@ jobs:
             test -z "${LEGACY}" || NAME="${NAME}-Legacy"
             test -z "${ARM64}" || NAME="${NAME}-arm64"
             test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv VolcanoLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
+            test -z "${INST}" || mv FreesmLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
             test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
             cd ..
           done
@@ -90,10 +85,7 @@ jobs:
           files: |
             VolcanoLauncher-Linux-x86_64.AppImage
             VolcanoLauncher-Linux-x86_64.AppImage.zsync
-            VolcanoLauncher-Linux-aarch64.AppImage
-            VolcanoLauncher-Linux-aarch64.AppImage.zsync
             VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            VolcanoLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
             VolcanoLauncher-Windows-MSVC-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
