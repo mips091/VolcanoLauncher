@@ -157,6 +157,42 @@ void SkinManageDialog::selectionChanged(QItemSelection selected, [[maybe_unused]
     m_ui->alexBtn->setChecked(skin->getModel() == SkinModel::SLIM);
 }
 
+void SkinManageDialog::selectSkinByPath(const QString& sourcePath)
+{
+    m_list.update();
+
+    const QFileInfo sourceInfo(sourcePath);
+    const QString sourceName = sourceInfo.completeBaseName();
+    int selectedRow = -1;
+    qint64 newestModified = -1;
+
+    for (int row = 0; row < m_list.rowCount(); ++row) {
+        const auto index = m_list.index(row);
+        const QString key = index.data(Qt::UserRole).toString();
+        const auto* skin = m_list.skin(key);
+        if (!skin)
+            continue;
+
+        const QFileInfo installedInfo(skin->getPath());
+        const QString installedName = installedInfo.completeBaseName();
+        if (installedName != sourceName && !installedName.startsWith(sourceName, Qt::CaseInsensitive))
+            continue;
+
+        const qint64 modified = installedInfo.lastModified().toSecsSinceEpoch();
+        if (modified >= newestModified) {
+            newestModified = modified;
+            selectedRow = row;
+        }
+    }
+
+    if (selectedRow >= 0) {
+        const auto index = m_list.index(selectedRow);
+        m_ui->listView->selectionModel()->setCurrentIndex(
+            index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+        m_ui->listView->scrollTo(index);
+    }
+}
+
 void SkinManageDialog::delayed_scroll(QModelIndex model_index)
 {
     auto contentsWidget = m_ui->listView;
@@ -180,6 +216,7 @@ void SkinManageDialog::on_fileBtn_clicked()
         CustomMessageBox::selectable(this, tr("Selected file is not a valid skin"), message, QMessageBox::Critical)->show();
         return;
     }
+    selectSkinByPath(raw_path);
 }
 
 QPixmap previewCape(QImage capeImage, bool elytra = false)
@@ -432,7 +469,9 @@ void SkinManageDialog::on_urlBtn_clicked()
     m_ui->urlLine->setText("");
     if (QFileInfo(path).suffix().isEmpty()) {
         QFile::rename(path, path + ".png");
+        path += ".png";
     }
+    selectSkinByPath(path);
 }
 
 class WaitTask : public Task {
@@ -560,6 +599,7 @@ void SkinManageDialog::on_userBtn_clicked()
         s.setCapeId(mcProfile.currentCape);
     }
     m_list.updateSkin(&s);
+    selectSkinByPath(path);
 }
 
 void SkinManageDialog::resizeEvent(QResizeEvent* event)
