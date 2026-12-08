@@ -438,7 +438,12 @@ public:
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
-            m_scale = 1.0 + (qAbs(m_angle) / 5.2) * 0.055;
+            m_scale = (m_hovered ? 1.055 : 1.0) + (qAbs(m_angle) / 5.2) * 0.035;
+            update();
+        });
+        connect(&m_animation, &QVariantAnimation::finished, this, [this] {
+            m_angle = 0.0;
+            m_scale = m_hovered ? 1.055 : 1.0;
             update();
         });
     }
@@ -454,8 +459,10 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override
     {
         if (event->type() == QEvent::Enter || event->type() == QEvent::HoverEnter) {
+            m_hovered = true;
             wobble();
-        } else if (event->type() == QEvent::Leave) {
+        } else if (event->type() == QEvent::Leave || event->type() == QEvent::HoverLeave) {
+            m_hovered = false;
             m_animation.stop();
             m_angle = 0.0;
             m_scale = 1.0;
@@ -485,6 +492,7 @@ private:
     QVariantAnimation m_animation;
     qreal m_angle = 0.0;
     qreal m_scale = 1.0;
+    bool m_hovered = false;
 };
 
 namespace {
@@ -1670,6 +1678,38 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         headingBox->addWidget(subtitle);
         centerHeader->addLayout(headingBox, 1);
         centerHeader->addStretch(1);
+
+        // The legacy toolbar is intentionally hidden by the Volcano shell, so
+        // keep the primary Play action in the visible home header instead.
+        auto* topPlayButton = new QToolButton(center);
+        topPlayButton->setObjectName(QStringLiteral("volcanoHeaderPlayButton"));
+        topPlayButton->setDefaultAction(ui->actionLaunchInstance);
+        topPlayButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        topPlayButton->setPopupMode(QToolButton::MenuButtonPopup);
+        topPlayButton->setIconSize(QSize(19, 19));
+        topPlayButton->setMinimumHeight(38);
+        topPlayButton->setCursor(Qt::PointingHandCursor);
+        topPlayButton->setStyleSheet(QStringLiteral(R"(
+            QToolButton#volcanoHeaderPlayButton {
+                color: #fff8fa; font-weight: 700; padding: 8px 17px;
+                border: 1px solid rgba(255,190,205,155); border-radius: 12px;
+                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ed526e,stop:1 #a90e35);
+            }
+            QToolButton#volcanoHeaderPlayButton:hover {
+                background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ff6b83,stop:1 #c51b46);
+                border-color: rgba(255,230,236,220);
+            }
+            QToolButton#volcanoHeaderPlayButton:pressed { background: #850b2b; }
+            QToolButton#volcanoHeaderPlayButton:disabled {
+                color: rgba(255,235,239,110); background: rgba(90,35,49,115);
+                border-color: rgba(255,190,205,45);
+            }
+            QToolButton#volcanoHeaderPlayButton::menu-button {
+                width: 19px; border-left: 1px solid rgba(255,220,228,85);
+            }
+        )"));
+        centerHeader->addWidget(topPlayButton);
+
         auto* addInstanceButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), center);
         addInstanceButton->setObjectName(QStringLiteral("volcanoGlassPrimary"));
         addInstanceButton->setMinimumHeight(36);
