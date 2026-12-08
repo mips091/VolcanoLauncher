@@ -56,7 +56,14 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
     setStyleSheet(QStringLiteral(R"(
         QWidget#volcanoCustomInstancePage {
             color: #fff1f3;
-            background: transparent;
+            background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
+                stop:0 rgba(15, 9, 16, 174),
+                stop:0.12 rgba(24, 8, 17, 184),
+                stop:0.38 rgba(32, 7, 17, 174),
+                stop:0.72 rgba(92, 8, 28, 158),
+                stop:1 rgba(9, 4, 10, 190));
+            border: 1px solid rgba(255, 215, 222, 65);
+            border-radius: 16px;
         }
         QWidget#volcanoCustomInstancePage QWidget#content,
         QWidget#volcanoCustomInstancePage QScrollArea#scrollArea,
@@ -146,6 +153,7 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
     // own platform palette unless explicitly made transparent.
     ui->scrollArea->setFrameShape(QFrame::NoFrame);
     ui->scrollArea->setAutoFillBackground(false);
+    ui->scrollArea->setStyleSheet(QStringLiteral("QScrollArea#scrollArea { background: transparent; border: none; }"));
     ui->scrollArea->viewport()->setAutoFillBackground(false);
     ui->scrollArea->viewport()->setAttribute(Qt::WA_TranslucentBackground, true);
     ui->scrollArea->viewport()->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
