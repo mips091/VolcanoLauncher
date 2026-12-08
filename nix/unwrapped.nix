@@ -64,6 +64,7 @@ in
           cmark
           ghc_filesystem
           kdePackages.qtbase
+          kdePackages.qtmultimedia
           kdePackages.qtnetworkauth
           kdePackages.quazip
           libarchive
