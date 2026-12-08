@@ -96,6 +96,69 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     m_buttons = new QDialogButtonBox(QDialogButtonBox::Help | QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
     m_container = new PageContainer(this, {}, this);
+    m_container->setObjectName(QStringLiteral("volcanoNewInstanceContainer"));
+    m_container->setStyleSheet(QStringLiteral(R"(
+        QWidget#volcanoNewInstanceContainer {
+            background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
+                stop:0 rgba(15, 9, 16, 174),
+                stop:0.12 rgba(24, 8, 17, 184),
+                stop:0.38 rgba(32, 7, 17, 174),
+                stop:0.72 rgba(92, 8, 28, 158),
+                stop:1 rgba(9, 4, 10, 190));
+            border: 1px solid rgba(255, 215, 222, 65);
+            border-top: 1px solid rgba(255, 230, 235, 112);
+            border-radius: 18px;
+        }
+        QListView#volcanoNewInstancePageList {
+            background: rgba(8, 7, 12, 92);
+            color: #fff4f2;
+            border: 1px solid rgba(255, 215, 222, 38);
+            border-radius: 14px;
+            padding: 6px;
+            outline: none;
+        }
+        QListView#volcanoNewInstancePageList::item {
+            border-radius: 9px;
+            padding: 7px 9px;
+            margin: 2px;
+        }
+        QListView#volcanoNewInstancePageList::item:hover {
+            background: rgba(255, 235, 240, 24);
+            border: 1px solid rgba(255, 225, 232, 70);
+        }
+        QListView#volcanoNewInstancePageList::item:selected {
+            color: white;
+            background: rgba(190, 24, 50, 125);
+            border: 1px solid rgba(255, 215, 222, 115);
+        }
+        QLineEdit, QComboBox {
+            color: #fff4f2;
+            background: rgba(8, 7, 12, 125);
+            border: 1px solid rgba(255, 215, 222, 65);
+            border-radius: 10px;
+            padding: 7px 10px;
+            selection-background-color: #b91c3b;
+        }
+        QLineEdit:focus, QComboBox:focus {
+            border: 1px solid rgba(255, 105, 130, 210);
+            background: rgba(30, 10, 18, 220);
+        }
+        QPushButton, QToolButton {
+            color: #fff4f2;
+            background: rgba(255, 255, 255, 18);
+            border: 1px solid rgba(255, 215, 222, 65);
+            border-radius: 11px;
+            padding: 7px 12px;
+        }
+        QPushButton:hover, QToolButton:hover {
+            background: rgba(205, 28, 57, 115);
+            border-color: rgba(255, 225, 232, 150);
+        }
+        QPushButton:pressed, QToolButton:pressed {
+            background: rgba(150, 18, 42, 175);
+        }
+        QDialogButtonBox QPushButton { min-width: 76px; padding: 8px 14px; }
+    )"));
     m_container->useSidebarStyle(false);
     m_container->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Expanding);
     m_container->layout()->setContentsMargins(0, 0, 0, 0);
