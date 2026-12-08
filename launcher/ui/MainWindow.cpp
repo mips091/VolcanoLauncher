@@ -1469,12 +1469,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         brandLogo->setFixedSize(36, 36);
         brandLogo->setAlignment(Qt::AlignCenter);
         brandLogo->setPixmap(APPLICATION->logo().pixmap(QSize(36, 36)));
-        auto* brand = new QLabel(QStringLiteral("VOLCANO"), sidebar);
+        auto* brand = new QLabel(QStringLiteral("EMBER"), sidebar);
         brand->setObjectName(QStringLiteral("volcanoGlassBrand"));
         brandRow->addWidget(brandLogo, 0, Qt::AlignVCenter);
         brandRow->addWidget(brand, 0, Qt::AlignVCenter);
         brandRow->addStretch(1);
-        auto* brandCaption = new QLabel(tr("MINECRAFT GAME HUB"), sidebar);
+        auto* brandCaption = new QLabel(tr("MINECRAFT LAUNCHER"), sidebar);
         brandCaption->setObjectName(QStringLiteral("volcanoGlassCaption"));
         sideLayout->addLayout(brandRow);
         sideLayout->addWidget(brandCaption);
@@ -1568,13 +1568,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // Make its frame a single rounded glass card and keep the scrolling surface clear.
         view->setStyleSheet(QStringLiteral(R"(
             QAbstractScrollArea#volcanoGlassInstanceView {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(16,10,17,218),
-                    stop:0.22 rgba(25,8,17,224),
-                    stop:0.62 rgba(58,6,22,218),
-                    stop:1 rgba(7,4,10,232));
-                border: 1px solid rgba(255,220,225,58);
-                border-top: 1px solid rgba(255,230,235,105);
+                /* Match the sidebar dock's lighter crimson glass instead of a near-black slab. */
+                background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
+                    stop:0 rgba(15, 9, 16, 174),
+                    stop:0.12 rgba(24, 8, 17, 184),
+                    stop:0.38 rgba(32, 7, 17, 174),
+                    stop:0.72 rgba(92, 8, 28, 158),
+                    stop:1 rgba(9, 4, 10, 190));
+                border: 1px solid rgba(255, 215, 222, 65);
+                border-top: 1px solid rgba(255, 230, 235, 112);
                 border-radius: 21px;
             }
         )"));
