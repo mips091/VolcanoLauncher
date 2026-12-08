@@ -1495,7 +1495,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setFixedHeight(40);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
-            // Use stylesheet hover states only; avoid per-button animation timers.
+            // Smoothly enlarge the dock icon as the pointer enters/leaves each item.
+            // The animator is event-driven, so it adds no idle timer or frame polling.
+            button->setIconSize(QSize(18, 18));
+            new VolcanoHoverAnimator(button);
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
