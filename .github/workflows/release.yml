@@ -97,6 +97,4 @@ jobs:
             VolcanoLauncher-Windows-MSVC-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
             VolcanoLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
-            VolcanoLauncher-macOS-${{ env.VERSION }}.zip
-            VolcanoLauncher-macOS-${{ env.VERSION }}.dmg
             VolcanoLauncher-${{ env.VERSION }}.tar.gz
