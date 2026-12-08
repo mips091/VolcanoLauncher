@@ -60,6 +60,7 @@ class SkinManageDialog : public QDialog, public SkinProvider {
 
    private:
     void setupCapes();
+    void selectSkinByPath(const QString& sourcePath);
 
    private:
     MinecraftAccountPtr m_acct;
