@@ -505,7 +505,7 @@ QList<QString> JavaUtils::FindJavaPaths()
         const size_t length = volcano_java_runtime_path(i, nullptr, 0);
         if (length == 0)
             continue;
-        std::string path(length, '\\0');
+        std::string path(length, '\0');
         volcano_java_runtime_path(i, reinterpret_cast<unsigned char*>(path.data()), path.size());
         javas.append(QString::fromUtf8(path.data(), static_cast<int>(path.size())));
     }
