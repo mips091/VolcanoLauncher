@@ -96,6 +96,8 @@
 #include <QAudioOutput>
 #include <QSoundEffect>
 #include <QAbstractButton>
+#include <QAbstractSlider>
+#include <QAbstractSpinBox>
 #include <QComboBox>
 #include <QTabBar>
 #include <QGraphicsDropShadowEffect>
@@ -513,17 +515,25 @@ protected:
             return QObject::eventFilter(watched, event);
 
         auto* widget = qobject_cast<QWidget*>(watched);
-        if (!widget || !widget->isEnabled() || widget->graphicsEffect())
+        if (!widget || !widget->isEnabled())
             return QObject::eventFilter(watched, event);
 
         const bool interactive =
             qobject_cast<QAbstractButton*>(widget) ||
             qobject_cast<QComboBox*>(widget) ||
-            qobject_cast<QSlider*>(widget) ||
+            qobject_cast<QAbstractSlider*>(widget) ||
+            qobject_cast<QAbstractSpinBox*>(widget) ||
             qobject_cast<QLineEdit*>(widget) ||
             qobject_cast<QTabBar*>(widget);
 
-        if (interactive) {
+        if (!interactive)
+            return QObject::eventFilter(watched, event);
+
+        // Reuse our effect on every hover. The old guard skipped widgets once
+        // an effect had been attached, so controls only animated on first entry.
+        if (auto* effect = dynamic_cast<VolcanoWobbleEffect*>(widget->graphicsEffect())) {
+            effect->wobble();
+        } else if (!widget->graphicsEffect()) {
             auto* effect = new VolcanoWobbleEffect(widget);
             effect->wobble();
         }
@@ -1792,8 +1802,31 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         centerHeader->addWidget(topPlayButton);
 
         auto* addInstanceButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), center);
-        addInstanceButton->setObjectName(QStringLiteral("volcanoGlassPrimary"));
-        addInstanceButton->setMinimumHeight(36);
+        addInstanceButton->setObjectName(QStringLiteral("volcanoHeaderNewInstanceButton"));
+        addInstanceButton->setMinimumHeight(42);
+        addInstanceButton->setMinimumWidth(142);
+        addInstanceButton->setCursor(Qt::PointingHandCursor);
+        addInstanceButton->setStyleSheet(QStringLiteral(R"(
+            QPushButton#volcanoHeaderNewInstanceButton {
+                color: #fffafa;
+                font-size: 13px;
+                font-weight: 800;
+                padding: 9px 16px;
+                background: rgba(105, 15, 34, 155);
+                border: 1px solid rgba(255, 205, 215, 95);
+                border-top: 1px solid rgba(255, 235, 240, 145);
+                border-radius: 18px;
+            }
+            QPushButton#volcanoHeaderNewInstanceButton:hover {
+                background: rgba(165, 25, 52, 190);
+                border: 1px solid rgba(255, 225, 232, 155);
+                border-top: 1px solid rgba(255, 245, 248, 210);
+            }
+            QPushButton#volcanoHeaderNewInstanceButton:pressed {
+                background: rgba(75, 5, 22, 210);
+                border: 1px solid rgba(255, 210, 220, 125);
+            }
+        )"));
         connect(addInstanceButton, &QPushButton::clicked, ui->actionAddInstance, &QAction::trigger);
         centerHeader->addWidget(addInstanceButton);
         centerLayout->addLayout(centerHeader);
