@@ -177,12 +177,19 @@ public:
             update();
         });
         connect(qApp, &QGuiApplication::applicationStateChanged, timer, [timer](Qt::ApplicationState state) {
-            if (state == Qt::ApplicationActive)
+            if (state == Qt::ApplicationActive && APPLICATION->updatesAreAllowed())
                 timer->start();
             else
                 timer->stop();
         });
-        if (QGuiApplication::applicationState() == Qt::ApplicationActive)
+        // Pause all decorative repainting while Minecraft is launching or running.
+        connect(APPLICATION, &Application::updateAllowedChanged, timer, [timer](bool allowed) {
+            if (allowed && QGuiApplication::applicationState() == Qt::ApplicationActive)
+                timer->start();
+            else
+                timer->stop();
+        });
+        if (QGuiApplication::applicationState() == Qt::ApplicationActive && APPLICATION->updatesAreAllowed())
             timer->start();
     }
 
@@ -342,6 +349,9 @@ public:
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override
     {
+        // Avoid audio wakeups and UI sound work while a game is active.
+        if (!APPLICATION->updatesAreAllowed())
+            return QObject::eventFilter(watched, event);
         if (event->type() == QEvent::MouseButtonPress) {
             if (auto* button = qobject_cast<QAbstractButton*>(watched); button && button->isEnabled())
                 m_sound->play();
