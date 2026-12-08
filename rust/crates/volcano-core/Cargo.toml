@@ -1,0 +1,12 @@
+[package]
+name = "volcano-core"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Lightweight platform and instance primitives for Volcano Launcher"
+
+[lib]
+name = "volcano_core"
+path = "src/lib.rs"
+
+[dependencies]
