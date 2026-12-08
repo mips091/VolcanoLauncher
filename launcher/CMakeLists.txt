@@ -1428,7 +1428,9 @@ endif()
 add_library(Launcher_logic STATIC ${LOGIC_SOURCES} ${LAUNCHER_SOURCES} ${LAUNCHER_UI} ${LAUNCHER_RESOURCES})
 if(TARGET volcano_rust_core)
     add_dependencies(Launcher_logic volcano_rust_core)
-    target_compile_definitions(Launcher_logic PRIVATE VOLCANO_RUST_CORE)
+    # The executable reuses Launcher_logic's PCH, so propagate this definition
+    # to keep the PCH compile flags identical for both targets.
+    target_compile_definitions(Launcher_logic PUBLIC VOLCANO_RUST_CORE)
     # This file uses the plain target_link_libraries signature throughout.
     target_link_libraries(Launcher_logic "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
 endif()
