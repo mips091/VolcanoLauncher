@@ -49,6 +49,65 @@
 CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(parent), dialog(dialog), ui(new Ui::CustomPage)
 {
     ui->setupUi(this);
+    setObjectName(QStringLiteral("volcanoCustomInstancePage"));
+    setStyleSheet(QStringLiteral(R"(
+        QWidget#volcanoCustomInstancePage {
+            color: #fff1f3;
+            background: transparent;
+        }
+        QWidget#volcanoCustomInstancePage QGroupBox {
+            color: #fff1f3; background: rgba(255,235,240,13);
+            border: 1px solid rgba(255,205,215,52);
+            border-radius: 13px; margin-top: 12px; padding: 12px 9px 8px;
+            font-weight: 600;
+        }
+        QWidget#volcanoCustomInstancePage QGroupBox::title {
+            subcontrol-origin: margin; left: 12px; padding: 0 6px; color: #ffb7c4;
+        }
+        QWidget#volcanoCustomInstancePage QLabel { color: #ffe8ed; }
+        QWidget#volcanoCustomInstancePage QLineEdit,
+        QWidget#volcanoCustomInstancePage QComboBox,
+        QWidget#volcanoCustomInstancePage QSpinBox {
+            color: #fff4f5; background: rgba(8,7,12,150);
+            border: 1px solid rgba(255,205,215,65);
+            border-radius: 9px; padding: 6px 9px;
+        }
+        QWidget#volcanoCustomInstancePage QLineEdit:focus,
+        QWidget#volcanoCustomInstancePage QComboBox:focus {
+            border: 1px solid rgba(255,105,130,210);
+        }
+        QWidget#volcanoCustomInstancePage QPushButton,
+        QWidget#volcanoCustomInstancePage QToolButton {
+            color: #fff4f5; background: rgba(255,255,255,18);
+            border: 1px solid rgba(255,205,215,62);
+            border-radius: 9px; padding: 6px 11px;
+        }
+        QWidget#volcanoCustomInstancePage QPushButton:hover,
+        QWidget#volcanoCustomInstancePage QToolButton:hover {
+            background: rgba(196,24,54,125); border-color: rgba(255,220,228,150);
+        }
+        QWidget#volcanoCustomInstancePage QRadioButton,
+        QWidget#volcanoCustomInstancePage QCheckBox { color: #ffe8ed; spacing: 7px; }
+        QWidget#volcanoCustomInstancePage QTabWidget::pane {
+            background: rgba(10,7,13,95); border: 1px solid rgba(255,205,215,45); border-radius: 11px;
+        }
+        QWidget#volcanoCustomInstancePage QScrollArea,
+        QWidget#volcanoCustomInstancePage QAbstractScrollArea {
+            background: rgba(8,7,12,95); border: 1px solid rgba(255,205,215,42); border-radius: 11px;
+        }
+        QWidget#volcanoCustomInstancePage QListView,
+        QWidget#volcanoCustomInstancePage QTreeView {
+            color: #fff1f3; background: rgba(8,7,12,110);
+            border: 1px solid rgba(255,205,215,45); border-radius: 10px;
+            selection-background-color: rgba(185,24,59,150); selection-color: white;
+        }
+        QWidget#volcanoCustomInstancePage QScrollBar:vertical {
+            width: 8px; background: transparent;
+        }
+        QWidget#volcanoCustomInstancePage QScrollBar::handle:vertical {
+            background: rgba(255,190,205,105); border-radius: 4px; min-height: 24px;
+        }
+    )"));
     connect(ui->versionList, &VersionSelectWidget::selectedVersionChanged, this, &CustomPage::setSelectedVersion);
     filterChanged();
     connect(ui->alphaFilter, &QCheckBox::stateChanged, this, &CustomPage::filterChanged);
