@@ -1454,6 +1454,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto* center = new QWidget(shell);
         center->setObjectName(QStringLiteral("volcanoGlassCenter"));
+        // Keep the large content area itself clear: only the sidebar and
+        // individual controls should read as glass, not one oversized grey card.
+        center->setAttribute(Qt::WA_TranslucentBackground, true);
+        center->setAutoFillBackground(false);
+        center->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
         auto* centerLayout = new QVBoxLayout(center);
         centerLayout->setContentsMargins(24, 22, 22, 18);
         centerLayout->setSpacing(12);
