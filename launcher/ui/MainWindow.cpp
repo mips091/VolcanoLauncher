@@ -1691,11 +1691,42 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setFixedHeight(40);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
-            // Smoothly enlarge the dock icon as the pointer enters/leaves each item.
-            // The animator is event-driven, so it adds no idle timer or frame polling.
+            // Use a local stylesheet for a guaranteed, immediately visible hover state.
+            // Qt stylesheets do not support CSS transitions, so the visual feedback is
+            // paired with the event-driven icon animation and elastic graphics effect.
+            button->setStyleSheet(QStringLiteral(
+                "QToolButton {"
+                " color: rgba(255, 229, 236, 220);"
+                " background: rgba(255, 255, 255, 5);"
+                " border: 1px solid rgba(255, 255, 255, 0);"
+                " border-left: 3px solid transparent;"
+                " border-radius: 11px;"
+                " text-align: left;"
+                " padding: 0 12px;"
+                " spacing: 11px;"
+                " font-size: 13px;"
+                " font-weight: 550;"
+                "}"
+                "QToolButton:hover {"
+                " color: #ffffff;"
+                " background: rgba(205, 49, 87, 105);"
+                " border: 1px solid rgba(255, 137, 164, 145);"
+                " border-left: 3px solid #ff587d;"
+                "}"
+                "QToolButton:pressed {"
+                " background: rgba(225, 55, 94, 175);"
+                " border: 1px solid rgba(255, 164, 184, 190);"
+                " border-left: 3px solid #ff7895;"
+                "}"
+                "QToolButton:disabled {"
+                " color: #ffffff;"
+                " background: rgba(190, 42, 78, 115);"
+                " border: 1px solid rgba(255, 112, 139, 85);"
+                " border-left: 3px solid #ff587d;"
+                "}"
+            ));
             button->setIconSize(QSize(18, 18));
             new VolcanoHoverAnimator(button);
-            // Give the whole dock item a quick elastic wobble on hover (not the instance tiles).
             new VolcanoWobbleEffect(button);
             if (action) {
                 button->setDefaultAction(action);
