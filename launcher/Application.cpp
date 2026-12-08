@@ -1794,12 +1794,6 @@ MainWindow* Application::showMainWindow(bool minimized)
         splash->setAttribute(Qt::WA_DeleteOnClose);
         splash->setWindowOpacity(0.0);
         splash->show();
-        auto* fadeIn = new QPropertyAnimation(splash, "windowOpacity", splash);
-        fadeIn->setDuration(260);
-        fadeIn->setStartValue(0.0);
-        fadeIn->setEndValue(1.0);
-        fadeIn->setEasingCurve(QEasingCurve::OutCubic);
-        fadeIn->start();
         QApplication::processEvents();
 
         m_mainWindow = new MainWindow();
@@ -1812,16 +1806,25 @@ MainWindow* Application::showMainWindow(bool minimized)
             m_mainWindow->show();
         }
 
-        // Let the main window appear before fading the splash away.
-        QTimer::singleShot(180, splash, [splash] {
-            auto* fadeOut = new QPropertyAnimation(splash, "windowOpacity", splash);
-            fadeOut->setDuration(300);
-            fadeOut->setStartValue(splash->windowOpacity());
-            fadeOut->setEndValue(0.0);
-            fadeOut->setEasingCurve(QEasingCurve::InCubic);
-            QObject::connect(fadeOut, &QPropertyAnimation::finished, splash, &QWidget::close);
-            fadeOut->start();
+        // Start the animation after the main window is constructed, so GUI setup
+        // cannot block the fade-in and cancel it with an overlapping fade-out.
+        auto* fadeIn = new QPropertyAnimation(splash, "windowOpacity", splash);
+        fadeIn->setDuration(420);
+        fadeIn->setStartValue(0.0);
+        fadeIn->setEndValue(1.0);
+        fadeIn->setEasingCurve(QEasingCurve::OutCubic);
+        QObject::connect(fadeIn, &QPropertyAnimation::finished, splash, [splash] {
+            QTimer::singleShot(900, splash, [splash] {
+                auto* fadeOut = new QPropertyAnimation(splash, "windowOpacity", splash);
+                fadeOut->setDuration(420);
+                fadeOut->setStartValue(splash->windowOpacity());
+                fadeOut->setEndValue(0.0);
+                fadeOut->setEasingCurve(QEasingCurve::InCubic);
+                QObject::connect(fadeOut, &QPropertyAnimation::finished, splash, &QWidget::close);
+                fadeOut->start();
+            });
         });
+        fadeIn->start();
 
         m_mainWindow->checkInstancePathForProblems();
         connect(this, &Application::updateAllowedChanged, m_mainWindow, &MainWindow::updatesAllowedChanged);
