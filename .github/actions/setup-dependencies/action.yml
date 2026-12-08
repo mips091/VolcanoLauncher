@@ -75,7 +75,7 @@ runs:
       if: ${{ inputs.msystem == '' }}
       uses: jurplel/install-qt-action@v4
       with:
-        aqtversion: "==3.1.*"
+        aqtversion: "==3.3.*"
         version: ${{ inputs.qt-version }}
         modules: qtimageformats qtnetworkauth qtmultimedia qtwebengine
         cache: ${{ inputs.build-type == 'Debug' }}
