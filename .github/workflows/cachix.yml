@@ -35,7 +35,9 @@ jobs:
       - name: Build launcher
         run: nix build
       - name: Push to Cachix (when configured)
-        if: ${{ secrets.CACHIX_AUTH_TOKEN != '' }}
+        if: env.CACHIX_AUTH_TOKEN != ''
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: nix build | cachix push freesmlauncher
       - run: |
           nix develop
