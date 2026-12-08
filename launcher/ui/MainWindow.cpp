@@ -1275,84 +1275,50 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         auto musicAction = new QAction(QIcon::fromTheme("audio-headphones"), tr("Music"), this);
         musicAction->setObjectName(QStringLiteral("volcanoMusicAction"));
-        musicAction->setToolTip(tr("Listen to Spotify and YouTube Music inside Volcano"));
+        musicAction->setToolTip(tr("Open music services or play local audio files"));
         ui->mainToolBar->addAction(musicAction);
         connect(musicAction, &QAction::triggered, this, [this] {
             auto dialog = new QDialog(this);
             dialog->setAttribute(Qt::WA_DeleteOnClose);
             dialog->setWindowTitle(tr("Volcano Music"));
-            dialog->resize(760, 520);
+            dialog->resize(700, 480);
+
             auto layout = new QVBoxLayout(dialog);
-            layout->setContentsMargins(10, 10, 10, 10);
-            layout->setSpacing(8);
+            layout->setContentsMargins(12, 12, 12, 12);
+            layout->setSpacing(10);
             auto tabs = new QTabWidget(dialog);
-            const QString webData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/web-profile";
-            QDir().mkpath(webData);
-            auto profile = new QWebEngineProfile(QStringLiteral("VolcanoWeb"), dialog);
-            profile->setPersistentStoragePath(webData);
-            profile->setCachePath(webData + "/cache");
-            profile->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
-            profile->setPersistentCookiesPolicy(QWebEngineProfile::AllowPersistentCookies);
-            auto adFilter = new VolcanoAdFilter(profile);
-            profile->setUrlRequestInterceptor(adFilter);
-            auto makeWebPage = [profile](QWidget* host, QVBoxLayout* box, const QUrl& url) {
-                auto view = new QWebEngineView(host);
-                view->setPage(new QWebEnginePage(profile, view));
-                view->setUrl(url);
-                box->addWidget(view);
-                return view;
+
+            // Keep streaming services in the system browser. This avoids
+            // starting a bundled Chromium process from inside the launcher,
+            // which can crash on Linux AppImage installations.
+            auto streamingPage = new QWidget(tabs);
+            auto streamingLayout = new QVBoxLayout(streamingPage);
+            streamingLayout->setContentsMargins(16, 16, 16, 16);
+            auto streamingNote = new QLabel(
+                tr("Choose a service to open it in your default web browser."), streamingPage);
+            streamingNote->setWordWrap(true);
+            streamingLayout->addWidget(streamingNote);
+
+            auto openService = [dialog](const QUrl& url) {
+                if (!QDesktopServices::openUrl(url)) {
+                    QMessageBox::warning(dialog, QObject::tr("Music"),
+                        QObject::tr("Could not open your web browser. Please check your default browser settings."));
+                }
             };
-            auto spotifyPage = new QWidget(tabs);
-            auto spotifyLayout = new QVBoxLayout(spotifyPage);
-            spotifyLayout->setContentsMargins(0, 0, 0, 0);
-            tabs->addTab(spotifyPage, tr("Spotify"));
-            auto youtubeMusicPage = new QWidget(tabs);
-            auto youtubeMusicLayout = new QVBoxLayout(youtubeMusicPage);
-            youtubeMusicLayout->setContentsMargins(0, 0, 0, 0);
-            tabs->addTab(youtubeMusicPage, tr("YT Music"));
-            auto youtubePage = new QWidget(tabs);
-            auto youtubeLayout = new QVBoxLayout(youtubePage);
-            youtubeLayout->setContentsMargins(0, 0, 0, 0);
-            auto youtubeBar = new QHBoxLayout();
-            auto youtubeAddress = new QLineEdit(youtubePage);
-            youtubeAddress->setPlaceholderText(tr("Search YouTube tutorials or paste a video URL…"));
-            auto youtubeGo = new QPushButton(tr("Go"), youtubePage);
-            youtubeBar->addWidget(youtubeAddress, 1);
-            youtubeBar->addWidget(youtubeGo);
-            youtubeLayout->addLayout(youtubeBar);
-            tabs->addTab(youtubePage, tr("YouTube"));
-            // Browsers are created on demand to keep idle memory use low.
-            connect(tabs, &QTabWidget::currentChanged, dialog,
-                [=](int index) {
-                    if (index == 0 && !spotifyPage->property("webLoaded").toBool()) {
-                        makeWebPage(spotifyPage, spotifyLayout, QUrl("https://open.spotify.com/"));
-                        spotifyPage->setProperty("webLoaded", true);
-                    } else if (index == 1 && !youtubeMusicPage->property("webLoaded").toBool()) {
-                        makeWebPage(youtubeMusicPage, youtubeMusicLayout, QUrl("https://music.youtube.com/"));
-                        youtubeMusicPage->setProperty("webLoaded", true);
-                    } else if (index == 2 && !youtubePage->property("webLoaded").toBool()) {
-                        auto view = makeWebPage(youtubePage, youtubeLayout, QUrl("https://www.youtube.com/"));
-                        youtubePage->setProperty("webLoaded", true);
-                        auto navigate = [view, youtubeAddress] {
-                            const QString text = youtubeAddress->text().trimmed();
-                            if (text.isEmpty()) return;
-                            QUrl url(text);
-                            if (url.scheme().isEmpty() && text.contains('.')) {
-                                url = QUrl("https://" + text);
-                            } else if (!url.isValid() || url.scheme().isEmpty()) {
-                                QUrlQuery query;
-                                query.addQueryItem("search_query", text);
-                                url = QUrl("https://www.youtube.com/results");
-                                url.setQuery(query);
-                            }
-                            view->setUrl(url);
-                        };
-                        connect(youtubeGo, &QPushButton::clicked, dialog, navigate);
-                        connect(youtubeAddress, &QLineEdit::returnPressed, dialog, navigate);
-                    }
-                });
-            makeWebPage(spotifyPage, spotifyLayout, QUrl("https://open.spotify.com/"));
-            spotifyPage->setProperty("webLoaded", true);
+            auto spotifyButton = new QPushButton(tr("Open Spotify"), streamingPage);
+            auto youtubeMusicButton = new QPushButton(tr("Open YouTube Music"), streamingPage);
+            auto youtubeButton = new QPushButton(tr("Open YouTube"), streamingPage);
+            streamingLayout->addWidget(spotifyButton);
+            streamingLayout->addWidget(youtubeMusicButton);
+            streamingLayout->addWidget(youtubeButton);
+            streamingLayout->addStretch(1);
+            connect(spotifyButton, &QPushButton::clicked, dialog,
+                [openService] { openService(QUrl(QStringLiteral("https://open.spotify.com/"))); });
+            connect(youtubeMusicButton, &QPushButton::clicked, dialog,
+                [openService] { openService(QUrl(QStringLiteral("https://music.youtube.com/"))); });
+            connect(youtubeButton, &QPushButton::clicked, dialog,
+                [openService] { openService(QUrl(QStringLiteral("https://www.youtube.com/"))); });
+            tabs->addTab(streamingPage, tr("Streaming"));
 
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
@@ -1373,6 +1339,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             volume->setRange(0, 100);
             volume->setValue(70);
             localLayout->addWidget(volume);
+
             auto player = new QMediaPlayer(localPage);
             auto audio = new QAudioOutput(localPage);
             player->setAudioOutput(audio);
@@ -1419,8 +1386,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             });
             connect(volume, &QSlider::valueChanged, localPage, [audio](int value) { audio->setVolume(value / 100.0); });
             tabs->addTab(localPage, tr("Local files"));
+
             layout->addWidget(tabs, 1);
-            auto note = new QLabel(tr("Embedded browsing · lightweight request filter blocks common ad and tracking hosts; YouTube may still serve ads or change its delivery."), dialog);
+            auto note = new QLabel(tr("Streaming services open in your default browser. Local audio playback is available here."), dialog);
+            note->setWordWrap(true);
             note->setStyleSheet("color:rgba(235,225,230,170);font-size:10px;");
             layout->addWidget(note);
             dialog->show();
