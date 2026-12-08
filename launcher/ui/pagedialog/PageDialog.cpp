@@ -35,7 +35,16 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
                 stop:0 #160b12, stop:0.55 #24101a, stop:1 #390d1d);
         }
-        QDialog#volcanoSettingsDialog QWidget { color: #fff1f3; }
+        QDialog#volcanoSettingsDialog QWidget {
+            color: #fff1f3;
+            background-color: transparent;
+        }
+        QDialog#volcanoSettingsDialog QFrame,
+        QDialog#volcanoSettingsDialog QStackedWidget,
+        QDialog#volcanoSettingsDialog QScrollArea,
+        QDialog#volcanoSettingsDialog QScrollArea > QWidget > QWidget {
+            background-color: transparent;
+        }
         QDialog#volcanoSettingsDialog QGroupBox {
             background: rgba(255, 235, 240, 12);
             border: 1px solid rgba(255, 205, 215, 48);
