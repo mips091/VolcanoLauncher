@@ -159,7 +159,9 @@ void SkinManageDialog::selectionChanged(QItemSelection selected, [[maybe_unused]
 
 void SkinManageDialog::selectSkinByPath(const QString& sourcePath)
 {
-    m_list.update();
+    // Refresh the model through its public watcher API; update() is protected.
+    m_list.stopWatching();
+    m_list.startWatching();
 
     const QFileInfo sourceInfo(sourcePath);
     const QString sourceName = sourceInfo.completeBaseName();
