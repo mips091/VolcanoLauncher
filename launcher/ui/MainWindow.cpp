@@ -165,7 +165,7 @@ public:
         m_clock.start();
         auto* timer = new QTimer(this);
         // Keep ambient motion inexpensive on older dual/quad-core systems.
-        timer->setInterval(220);
+        timer->setInterval(50);
         connect(timer, &QTimer::timeout, this, [this] {
             const QWidget* host = qobject_cast<const QWidget*>(this->parent());
             if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
@@ -1317,8 +1317,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-radius: 24px;
             }
             QLabel#volcanoGlassBrand {
-                color: #fffafa; font-size: 20px; font-weight: 900;
-                letter-spacing: 2.5px; background: transparent; border: none;
+                color: #fffafa; font-size: 18px; font-weight: 900;
+                letter-spacing: 1.8px; background: transparent; border: none;
             }
             QLabel#volcanoGlassBrandLogo {
                 background: qradialgradient(cx:0.35, cy:0.25, radius:0.9,
