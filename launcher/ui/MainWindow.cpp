@@ -1563,6 +1563,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             // The animator is event-driven, so it adds no idle timer or frame polling.
             button->setIconSize(QSize(18, 18));
             new VolcanoHoverAnimator(button);
+            // Give the whole dock item a quick elastic wobble on hover (not the instance tiles).
+            new VolcanoWobbleEffect(button);
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
