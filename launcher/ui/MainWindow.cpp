@@ -443,12 +443,12 @@ public:
         m_animation.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_animation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
             m_angle = value.toReal();
-            m_scale = (m_hovered ? 1.055 : 1.0) + (qAbs(m_angle) / 5.2) * 0.035;
+            m_scale = (m_hovered ? 1.085 : 1.0) + (qAbs(m_angle) / 5.2) * 0.045;
             update();
         });
         connect(&m_animation, &QVariantAnimation::finished, this, [this] {
             m_angle = 0.0;
-            m_scale = m_hovered ? 1.055 : 1.0;
+            m_scale = m_hovered ? 1.085 : 1.0;
             update();
         });
     }
@@ -478,7 +478,7 @@ protected:
 
     QRectF boundingRectFor(const QRectF& rect) const override
     {
-        return rect.adjusted(-5.0, -5.0, 5.0, 5.0);
+        return rect.adjusted(-9.0, -9.0, 9.0, 9.0);
     }
 
     void draw(QPainter* painter) override
