@@ -909,17 +909,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 dialog->accept();
             });
 
+            // Curated red paper-cut wallpapers from Screenpaper (free for personal use).
             const QStringList names = {
-                QStringLiteral("Crimson Coast"), QStringLiteral("Alpine Mist"), QStringLiteral("Golden Valley"),
-                QStringLiteral("Deep Ocean"), QStringLiteral("Forest Dawn"), QStringLiteral("Midnight Lake")
+                QStringLiteral("Red Paper Waves"), QStringLiteral("Red Paper Arcs"),
+                QStringLiteral("Dark Crimson Layers"), QStringLiteral("Torn Paper Japan")
             };
             const QStringList urls = {
-                QStringLiteral("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=88"),
-                QStringLiteral("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=88"),
-                QStringLiteral("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=88"),
-                QStringLiteral("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=900&q=88"),
-                QStringLiteral("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=88"),
-                QStringLiteral("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=88")
+                QStringLiteral("https://images.screenpaper.studio/dl/red-abstract-paper-cut-waves-wallpaper-desktop-4k.jpg"),
+                QStringLiteral("https://images.screenpaper.studio/dl/red-3d-paper-cut-abstract-arcs-wallpaper-desktop-4k.jpg"),
+                QStringLiteral("https://images.screenpaper.studio/dl/dark-red-abstract-vector-folded-layers-wallpaper-desktop-4k.jpg"),
+                QStringLiteral("https://images.screenpaper.studio/dl/dark-red-abstract-japan-collage-in-torn-paper-texture-wallpaper-desktop-4k.jpg")
             };
             for (int i = 0; i < names.size(); ++i) {
                 auto* card = new QToolButton(gallery);
@@ -1531,6 +1530,38 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // The previous startup order replaced the saved image with the default gradient.
         const QString restoredWallpaper = APPLICATION->settings()->get("VolcanoWallpaper").toString();
         setVolcanoWallpaper(restoredWallpaper);
+
+        // First-run default: cache the 4K red paper-cut wallpaper locally so it
+        // remains available offline on later launches. Existing user choices win.
+        if (restoredWallpaper.isEmpty()) {
+            const QString wallpaperDirectory =
+                QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/wallpapers";
+            const QString defaultWallpaper = wallpaperDirectory + "/volcano-default-red-papercut.jpg";
+            if (QFileInfo::exists(defaultWallpaper)) {
+                APPLICATION->settings()->set("VolcanoWallpaper", defaultWallpaper);
+                setVolcanoWallpaper(defaultWallpaper);
+            } else {
+                auto* wallpaperNetwork = new QNetworkAccessManager(this);
+                const QUrl defaultUrl(QStringLiteral(
+                    "https://images.screenpaper.studio/dl/red-abstract-paper-cut-waves-wallpaper-desktop-4k.jpg"));
+                auto* reply = wallpaperNetwork->get(QNetworkRequest(defaultUrl));
+                connect(reply, &QNetworkReply::finished, this, [this, reply, wallpaperDirectory, defaultWallpaper,
+                                                                 setVolcanoWallpaper] {
+                    const QByteArray bytes = reply->readAll();
+                    reply->deleteLater();
+                    QPixmap image;
+                    if (reply->error() != QNetworkReply::NoError || !image.loadFromData(bytes) ||
+                        !QDir().mkpath(wallpaperDirectory))
+                        return;
+                    QFile output(defaultWallpaper);
+                    if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size())
+                        return;
+                    output.close();
+                    APPLICATION->settings()->set("VolcanoWallpaper", defaultWallpaper);
+                    setVolcanoWallpaper(defaultWallpaper);
+                });
+            }
+        }
         ui->statusBar->setMinimumHeight(22);
     }
     // The cat background
