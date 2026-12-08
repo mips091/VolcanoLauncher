@@ -27,12 +27,13 @@ esac
 
 INSTALL_DIR="$HOME/.local/opt/volcano-launcher"
 APP_DIR="$HOME/.local/share/applications"
-DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || printf '%s' "$HOME/Desktop")"
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+if [[ -z "$DESKTOP_DIR" ]]; then DESKTOP_DIR="$HOME/Desktop"; fi
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 APP_PATH="$INSTALL_DIR/VolcanoLauncher.AppImage"
 ICON_PATH="$ICON_DIR/org.volcanolauncher.VolcanoLauncher.png"
 
-mkdir -p "$INSTALL_DIR" "$APP_DIR" "$ICON_DIR"
+mkdir -p "$INSTALL_DIR" "$APP_DIR" "$ICON_DIR" "$DESKTOP_DIR"
 install -m 0755 "$APPIMAGE_PATH" "$APP_PATH"
 
 # Extract the bundled application icon without launching the GUI.
