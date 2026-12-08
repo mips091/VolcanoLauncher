@@ -1,8 +1,41 @@
-# Volcano Launcher
+<p align="center">
+  <img src="program_info/org.volcanolauncher.VolcanoLauncher.logo.svg" alt="Volcano Launcher logo" width="160">
+</p>
+
+<h1 align="center">VOLCANO LAUNCHER</h1>
+
+<p align="center">
+  A Minecraft launcher, focused on performance and utility.
+</p>
+
+<p align="center">
+  <strong>Manage instances. Customize your setup. Play your way.</strong>
+</p>
+
+---
 
 **Volcano Launcher** is a community-driven Minecraft launcher for managing game instances, accounts, mod loaders, modpacks, worlds, resource packs, and more.
 
 It is built on the Freesm Launcher / Prism Launcher codebase and keeps the upstream project's proven Qt interface and instance-management engine while introducing a distinct Volcano visual identity.
+
+## Screenshots
+
+Take a look at the launcher interface and its features.
+
+<p align="center">
+  <img src="docs/assets/screenshots/home/base.webp" alt="Volcano Launcher home screen" width="48%">
+  <img src="docs/assets/screenshots/home/opacity.webp" alt="Launcher home screen with transparency" width="48%">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/instance/add.webp" alt="Add instance window" width="48%">
+  <img src="docs/assets/screenshots/instance/settings.webp" alt="Instance settings window" width="48%">
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/settings/accounts.webp" alt="Account settings" width="48%">
+  <img src="docs/assets/screenshots/settings/theme.webp" alt="Appearance and theme settings" width="48%">
+</p>
+
+> Want to see a particular feature or screen here? Contributions with updated screenshots are welcome.
 
 ## Highlights
 
