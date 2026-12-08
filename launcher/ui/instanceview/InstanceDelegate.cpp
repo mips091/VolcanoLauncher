@@ -201,6 +201,19 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
     textHighlightRect.adjust(0, iconSize + 5, 0, 0);
 
+    // Subtle crimson hover/selection feedback, painted inside each item cell.
+    const bool hoveredItem = (opt.state & QStyle::State_MouseOver) && !(opt.state & QStyle::State_Selected);
+    if (hoveredItem || (opt.state & QStyle::State_Selected)) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        const QColor surface = (opt.state & QStyle::State_Selected)
+            ? QColor(185, 24, 48, 92) : QColor(255, 235, 240, 30);
+        painter->setPen(QPen(QColor(255, 225, 232, hoveredItem ? 105 : 165), 1.0));
+        painter->setBrush(surface);
+        painter->drawRoundedRect(opt.rect.adjusted(3, 3, -3, -3), 12, 12);
+        painter->restore();
+    }
+
     // draw background
     {
         // FIXME: unused
@@ -273,7 +286,12 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     // draw the icon
     {
         iconbox.setHeight(iconSize);
-        opt.icon.paint(painter, iconbox, Qt::AlignCenter, mode, state);
+        const bool hovered = (opt.state & QStyle::State_MouseOver) && !(opt.state & QStyle::State_Selected);
+        const int displaySize = hovered || (opt.state & QStyle::State_Selected) ? 54 : iconSize;
+        QRect displayBox = iconbox;
+        displayBox.setSize(QSize(displaySize, displaySize));
+        displayBox.moveCenter(iconbox.center());
+        opt.icon.paint(painter, displayBox, Qt::AlignCenter, mode, state);
     }
     // set the text colors
     QPalette::ColorGroup cg = opt.state & QStyle::State_Enabled ? QPalette::Normal : QPalette::Disabled;
