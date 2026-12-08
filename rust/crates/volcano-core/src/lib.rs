@@ -176,3 +176,25 @@ fn push_java_candidate(candidates: &mut Vec<PathBuf>, candidate: PathBuf) {
         candidates.push(normalized);
     }
 }
+
+/// C ABI used by the existing Qt launcher while the Rust migration is incremental.
+#[no_mangle]
+pub extern "C" fn volcano_java_runtime_count() -> usize {
+    discover_java_runtimes().len()
+}
+
+/// Copy a discovered Java executable path into the caller's buffer.
+/// Returns the required byte length (excluding NUL), or 0 for an invalid index.
+#[no_mangle]
+pub unsafe extern "C" fn volcano_java_runtime_path(index: usize, buffer: *mut u8, capacity: usize) -> usize {
+    let paths = discover_java_runtimes();
+    let Some(path) = paths.get(index) else {
+        return 0;
+    };
+    let bytes = path.to_string_lossy();
+    let bytes = bytes.as_bytes();
+    if !buffer.is_null() && capacity >= bytes.len() {
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), buffer, bytes.len());
+    }
+    bytes.len()
+}
