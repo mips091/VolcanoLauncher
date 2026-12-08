@@ -829,9 +829,26 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 QDesktopServices::openUrl(QUrl::fromLocalFile(directory));
             });
             QObject::connect(localSkinButton, &QPushButton::clicked, dialog, [dialog, accountLabel] {
-                const QString file = QFileDialog::getOpenFileName(dialog, QObject::tr("Import Minecraft skin"), QDir::homePath(),
-                    QObject::tr("Minecraft skin (*.png)"));
-                if (file.isEmpty()) return;
+                // Include uppercase extensions too: Linux file pickers may treat
+                // the original lowercase-only filter as case-sensitive.
+                QFileDialog picker(dialog);
+                picker.setWindowTitle(QObject::tr("Import Minecraft skin"));
+                picker.setDirectory(QDir::homePath());
+                picker.setFileMode(QFileDialog::ExistingFile);
+                picker.setAcceptMode(QFileDialog::AcceptOpen);
+                picker.setNameFilters({
+                    QObject::tr("PNG skin images (*.png *.PNG *.Png)"),
+                    QObject::tr("All files (*)")
+                });
+                const QStringList selectedFiles = picker.exec() == QDialog::Accepted
+                    ? picker.selectedFiles() : QStringList{};
+                if (selectedFiles.isEmpty()) return;
+                const QString file = selectedFiles.first();
+                if (QFileInfo(file).suffix().compare(QStringLiteral("png"), Qt::CaseInsensitive) != 0) {
+                    QMessageBox::warning(dialog, QObject::tr("Unsupported image"),
+                        QObject::tr("Please choose a PNG skin image."));
+                    return;
+                }
                 QPixmap texture(file);
                 if (texture.isNull() || !((texture.width() == 64 && (texture.height() == 64 || texture.height() == 32)) ||
                                           (texture.width() == 128 && texture.height() == 128))) {
