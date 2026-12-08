@@ -86,7 +86,7 @@ void ListViewDelegate::setView(QAbstractItemView* view)
     m_view->viewport()->installEventFilter(this);
     m_hoverAnimation = new QVariantAnimation(this);
     m_hoverAnimation->setDuration(190);
-    m_hoverAnimation->setEasingCurve(QEasingCurve::OutCubic);
+    m_hoverAnimation->setEasingCurve(QEasingCurve::OutElastic);
     connect(m_hoverAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
         m_hoverProgress = value.toReal();
         if (m_view && m_hoverIndex.isValid())
@@ -346,11 +346,20 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         const bool hovered = (opt.state & QStyle::State_MouseOver) && !(opt.state & QStyle::State_Selected);
         const qreal hoverMotion = (m_hoverIndex == index) ? m_hoverProgress : 0.0;
         const int baseDisplaySize = hovered || (opt.state & QStyle::State_Selected) ? 54 : iconSize;
-        const int displaySize = baseDisplaySize + qRound(hoverMotion * 8.0);
+        const int displaySize = baseDisplaySize + qRound(qMax<qreal>(0.0, hoverMotion) * 8.0);
         QRect displayBox = iconbox;
         displayBox.setSize(QSize(displaySize, displaySize));
         displayBox.moveCenter(iconbox.center());
+        // A short damped wobble rides on top of the elastic scale animation.
+        const qreal wobble = qSin(hoverMotion * 6.0 * M_PI) * (1.0 - qMin<qreal>(1.0, qMax<qreal>(0.0, hoverMotion))) * 4.0;
+        painter->save();
+        painter->translate(displayBox.center());
+        painter->rotate(wobble);
+        painter->scale(1.0 + qMax<qreal>(0.0, hoverMotion) * 0.035,
+                       1.0 + qMax<qreal>(0.0, hoverMotion) * 0.035);
+        painter->translate(-displayBox.center());
         opt.icon.paint(painter, displayBox, Qt::AlignCenter, mode, state);
+        painter->restore();
     }
     // set the text colors
     QPalette::ColorGroup cg = opt.state & QStyle::State_Enabled ? QPalette::Normal : QPalette::Disabled;
