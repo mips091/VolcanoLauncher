@@ -17,12 +17,17 @@
 
 #include <QCache>
 #include <QStyledItemDelegate>
+#include <QPersistentModelIndex>
+#include <QVariantAnimation>
+
+class QAbstractItemView;
 
 class ListViewDelegate : public QStyledItemDelegate {
     Q_OBJECT
 
    public:
     explicit ListViewDelegate(QObject* parent = 0);
+    void setView(QAbstractItemView* view);
     virtual ~ListViewDelegate() {}
 
     void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
@@ -36,6 +41,16 @@ class ListViewDelegate : public QStyledItemDelegate {
    signals:
     void textChanged(QString before, QString after) const;
 
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
    private slots:
     void editingDone();
+
+   private:
+    QAbstractItemView* m_view = nullptr;
+    QPersistentModelIndex m_hoverIndex;
+    QVariantAnimation* m_hoverAnimation = nullptr;
+    qreal m_hoverProgress = 0.0;
+    bool m_hoverTarget = false;
 };
