@@ -113,6 +113,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <cmath>
 #include <functional>
 #include <QPixmap>
 #include <memory>
@@ -147,6 +149,58 @@ private:
     QToolButton* m_button;
     QSize m_base;
     int m_baseHeight;
+};
+
+class VolcanoSnowOverlay final : public QWidget {
+public:
+    explicit VolcanoSnowOverlay(QWidget* parent) : QWidget(parent)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        setAttribute(Qt::WA_TranslucentBackground, true);
+        setAttribute(Qt::WA_NoSystemBackground, true);
+        if (parent) {
+            setGeometry(parent->rect());
+            parent->installEventFilter(this);
+        }
+        m_clock.start();
+        auto* timer = new QTimer(this);
+        timer->setInterval(40);
+        connect(timer, &QTimer::timeout, this, [this] { update(); });
+        timer->start();
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == parent() && event->type() == QEvent::Resize)
+            setGeometry(static_cast<QWidget*>(parent())->rect());
+        return QWidget::eventFilter(watched, event);
+    }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        if (width() < 2 || height() < 2) return;
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const qreal elapsed = m_clock.elapsed() / 1000.0;
+        const qreal w = width();
+        const qreal h = height();
+        for (int i = 0; i < 30; ++i) {
+            const qreal seed = i * 0.61803398875;
+            const qreal xBase = std::fmod(seed * w * 1.73, w);
+            const qreal speed = 13.0 + (i % 5) * 4.0;
+            const qreal y = std::fmod(seed * h + elapsed * speed, h);
+            const qreal drift = qSin(elapsed * 0.55 + seed * 18.0) * (8.0 + (i % 4) * 3.0);
+            const qreal radius = 0.8 + (i % 3) * 0.38;
+            const int alpha = 32 + (i % 4) * 12;
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(255, 248, 250, alpha));
+            painter.drawEllipse(QPointF(xBase + drift, y), radius, radius);
+        }
+    }
+
+private:
+    QElapsedTimer m_clock;
 };
 
 class VolcanoClickSound final : public QObject {
@@ -1202,21 +1256,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-top: 1px solid rgba(255, 255, 255, 220);
             }
             QToolButton#volcanoGlassFeature {
-                color: #fffafa; text-align: left; padding: 15px 17px;
-                background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
-                    stop:0 rgba(255, 255, 255, 58), stop:0.12 rgba(255, 255, 255, 28),
-                    stop:0.58 rgba(200, 28, 48, 30), stop:1 rgba(255, 255, 255, 12));
-                border: 1px solid rgba(255, 255, 255, 125);
-                border-top: 1px solid rgba(255, 255, 255, 205);
-                border-left: 1px solid rgba(255, 230, 230, 125);
-                border-radius: 22px;
+                color: #fffafa; text-align: left; padding: 11px 14px;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 255, 255, 34), stop:0.18 rgba(255, 255, 255, 15),
+                    stop:0.62 rgba(190, 24, 45, 24), stop:1 rgba(255, 255, 255, 8));
+                border: 1px solid rgba(255, 255, 255, 48);
+                border-top: 1px solid rgba(255, 255, 255, 105);
+                border-radius: 17px;
             }
             QToolButton#volcanoGlassFeature:hover {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 255, 255, 105), stop:0.32 rgba(235, 45, 65, 145),
-                    stop:1 rgba(155, 8, 30, 125));
-                border: 1px solid rgba(255, 255, 255, 205);
-                border-top: 1px solid rgba(255, 255, 255, 245);
+                    stop:0 rgba(255, 255, 255, 68), stop:0.36 rgba(220, 35, 55, 78),
+                    stop:1 rgba(120, 12, 30, 58));
+                border: 1px solid rgba(255, 255, 255, 112);
+                border-top: 1px solid rgba(255, 255, 255, 175);
             }
             QToolButton#volcanoGlassFeature:pressed,
             QToolButton#volcanoGlassNavItem:pressed {
@@ -1353,7 +1406,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setIcon(QIcon::fromTheme(icon));
             card->setIconSize(QSize(38, 38));
             card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            card->setFixedHeight(88);
+            card->setFixedHeight(82);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
             new VolcanoHoverAnimator(card);
@@ -1391,6 +1444,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         instanceScroller->setScrollerProperties(scrollProperties);
         centerLayout->addWidget(view, 1);
         contentRow->addWidget(center, 1);
+
+        // Lightweight snowfall adds ambience without changing layout geometry
+        // or intercepting clicks on launcher controls.
+        auto* snowfall = new VolcanoSnowOverlay(shell);
+        snowfall->raise();
 
         // Right-side quick actions dock removed; instance actions remain available
         // through the selected instance context menu and keyboard shortcuts.
