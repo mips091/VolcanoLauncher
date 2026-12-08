@@ -1395,6 +1395,38 @@ endif()
 
 ####### Targets ########
 
+# Build the Rust core as a static library when Cargo is available.
+# The Qt/C++ launcher remains the application shell during the incremental port.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_program(VOLCANO_CARGO_EXECUTABLE cargo)
+    if(VOLCANO_CARGO_EXECUTABLE)
+        set(VOLCANO_RUST_TARGET_DIR "${CMAKE_BINARY_DIR}/rust-target")
+        set(VOLCANO_RUST_LIBRARY "${VOLCANO_RUST_TARGET_DIR}/release/libvolcano_core.a")
+        add_custom_command(
+            OUTPUT "${VOLCANO_RUST_LIBRARY}"
+            COMMAND ${VOLCANO_CARGO_EXECUTABLE} build
+                    --manifest-path "${CMAKE_SOURCE_DIR}/rust/Cargo.toml"
+                    --package volcano-core
+                    --release
+                    --target-dir "${VOLCANO_RUST_TARGET_DIR}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            DEPENDS
+                "${CMAKE_SOURCE_DIR}/rust/Cargo.toml"
+                "${CMAKE_SOURCE_DIR}/rust/crates/volcano-core/Cargo.toml"
+                "${CMAKE_SOURCE_DIR}/rust/crates/volcano-core/src/lib.rs"
+            COMMENT "Building Volcano Rust core"
+            VERBATIM
+        )
+        add_custom_target(volcano_rust_core DEPENDS "${VOLCANO_RUST_LIBRARY}")
+        add_dependencies(Launcher_logic volcano_rust_core)
+        target_compile_definitions(Launcher_logic PRIVATE VOLCANO_RUST_CORE)
+        target_link_libraries(Launcher_logic PRIVATE "${VOLCANO_RUST_LIBRARY}" ${CMAKE_DL_LIBS} pthread m)
+        message(STATUS "Volcano Rust core enabled")
+    else()
+        message(WARNING "Cargo not found; building with the legacy C++ Java discovery only")
+    endif()
+endif()
+
 # Add executable
 add_library(Launcher_logic STATIC ${LOGIC_SOURCES} ${LAUNCHER_SOURCES} ${LAUNCHER_UI} ${LAUNCHER_RESOURCES})
 target_include_directories(Launcher_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
