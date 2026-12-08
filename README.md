@@ -34,6 +34,17 @@ It is built on the Freesm Launcher / Prism Launcher codebase and keeps the upstr
 - Dark **Volcano Ember** and light **Volcano Light** themes
 - Linux, Windows, and macOS build support inherited from upstream
 
+## Linux installation (Ubuntu and other desktop distributions)
+
+For the AppImage release, download both the AppImage and [install-linux.sh](install-linux.sh). Then run:
+
+```bash
+chmod +x install-linux.sh
+./install-linux.sh ~/Downloads/VolcanoLauncher-Linux-x86_64.AppImage
+```
+
+The installer copies Volcano Launcher into `~/.local/opt/volcano-launcher`, adds it to the Applications menu, and creates a **Volcano Launcher** shortcut in the Desktop folder when one is available. You can also run the installer without an argument to choose the AppImage from a file picker (when Zenity or KDialog is installed).
+
 ## Building
 
 Volcano Launcher uses **CMake** and **Qt 6**. Start with the upstream build prerequisites and platform-specific instructions:
