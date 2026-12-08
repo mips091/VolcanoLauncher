@@ -5,6 +5,10 @@ All notable changes to Volcano Launcher are documented here.
 ## [Unreleased]
 
 ### Added
+- Open Spotify, YouTube Music, and YouTube directly inside the launcher using Qt WebEngine.
+
+
+### Added
 - Live 3D skin preview updates when selecting or importing a skin from a file, URL, or Minecraft username.
 
 ### Fixed
