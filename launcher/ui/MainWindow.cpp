@@ -166,7 +166,7 @@ public:
         // Keep ambient motion inexpensive on older dual/quad-core systems.
         timer->setInterval(120);
         connect(timer, &QTimer::timeout, this, [this] {
-            const QWidget* host = qobject_cast<const QWidget*>(parent());
+            const QWidget* host = qobject_cast<const QWidget*>(this->parent());
             if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
             update();
         });
