@@ -122,7 +122,7 @@
 namespace {
 class VolcanoHoverAnimator final : public QObject {
 public:
-    explicit VolcanoHoverAnimator(QToolButton* button) : QObject(button), m_button(button), m_base(button->iconSize()), m_baseHeight(button->minimumHeight())
+    explicit VolcanoHoverAnimator(QToolButton* button) : QObject(button), m_button(button), m_base(button->iconSize())
     {
         button->setAttribute(Qt::WA_Hover, true);
         button->setMouseTracking(true);
@@ -148,7 +148,6 @@ protected:
 private:
     QToolButton* m_button;
     QSize m_base;
-    int m_baseHeight;
 };
 
 class VolcanoSnowOverlay final : public QWidget {
@@ -164,8 +163,13 @@ public:
         }
         m_clock.start();
         auto* timer = new QTimer(this);
-        timer->setInterval(40);
-        connect(timer, &QTimer::timeout, this, [this] { update(); });
+        // Keep ambient motion inexpensive on older dual/quad-core systems.
+        timer->setInterval(120);
+        connect(timer, &QTimer::timeout, this, [this] {
+            const QWidget* host = qobject_cast<const QWidget*>(parent());
+            if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
+            update();
+        });
         timer->start();
     }
 
@@ -185,7 +189,7 @@ protected:
         const qreal elapsed = m_clock.elapsed() / 1000.0;
         const qreal w = width();
         const qreal h = height();
-        for (int i = 0; i < 30; ++i) {
+        for (int i = 0; i < 10; ++i) {
             const qreal seed = i * 0.61803398875;
             const qreal xBase = std::fmod(seed * w * 1.73, w);
             const qreal speed = 13.0 + (i % 5) * 4.0;
@@ -1373,8 +1377,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             button->setFixedHeight(40);
             button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             button->setObjectName(objectName.isEmpty() ? QStringLiteral("volcanoGlassNavItem") : objectName);
-            new VolcanoHoverAnimator(button);
-            // Keep navigation geometry fixed; hover only animates the icon.
+            // Use stylesheet hover states only; avoid per-button animation timers.
             if (action) {
                 button->setDefaultAction(action);
                 if (action->menu()) button->setPopupMode(QToolButton::InstantPopup);
@@ -1446,8 +1449,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setFixedHeight(82);
             card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
             card->setCursor(Qt::PointingHandCursor);
-            new VolcanoHoverAnimator(card);
-            // No transform effect on cards: preserve clean alignment while hovering.
+            // Keep feature cards static; CSS handles hover without animation overhead.
             if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
             featuredRow->addWidget(card);
         };
