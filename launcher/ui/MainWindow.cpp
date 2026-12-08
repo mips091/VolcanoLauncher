@@ -1247,17 +1247,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             QToolButton#volcanoGlassNavItem, QToolButton#volcanoGlassNavActive {
                 color: rgba(255, 248, 247, 235); text-align: left;
-                padding: 10px 13px; border: 1px solid transparent;
-                border-radius: 15px; background: rgba(255, 255, 255, 12);
+                padding: 10px 13px; border: 1px solid rgba(255, 255, 255, 18);
+                border-radius: 15px; background: rgba(255, 255, 255, 8);
             }
             QToolButton#volcanoGlassNavItem:hover {
                 color: white;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 105, 120, 205),
-                    stop:0.48 rgba(220, 28, 52, 190),
-                    stop:1 rgba(130, 10, 32, 175));
-                border: 1px solid rgba(255, 160, 170, 190);
-                border-top: 1px solid rgba(255, 225, 228, 225);
+                /* Deep crimson liquid glass with a soft water-drop highlight. */
+                background: qradialgradient(cx:0.24, cy:0.12, radius:1.15,
+                    stop:0 rgba(255, 255, 255, 76),
+                    stop:0.16 rgba(255, 255, 255, 25),
+                    stop:0.42 rgba(125, 8, 24, 112),
+                    stop:1 rgba(55, 3, 13, 92));
+                border: 1px solid rgba(255, 255, 255, 68);
+                border-top: 1px solid rgba(255, 255, 255, 142);
             }
             QToolButton#volcanoGlassNavActive {
                 color: white;
