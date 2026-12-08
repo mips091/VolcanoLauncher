@@ -1478,28 +1478,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         centerHeader->addWidget(addInstanceButton);
         centerLayout->addLayout(centerHeader);
 
-        auto* featuredRow = new QHBoxLayout();
-        featuredRow->setSpacing(10);
-        auto addFeature = [center, featuredRow](const QString& title, const QString& detail,
-                                                const QString& icon, QAction* action) {
-            auto* card = new QToolButton(center);
-            card->setObjectName(QStringLiteral("volcanoGlassFeature"));
-            card->setText(title + QStringLiteral("\n") + detail);
-            card->setIcon(QIcon::fromTheme(icon));
-            card->setIconSize(QSize(38, 38));
-            card->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-            card->setFixedHeight(82);
-            card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-            card->setCursor(Qt::PointingHandCursor);
-            // Keep feature cards static; CSS handles hover without animation overhead.
-            if (action) QObject::connect(card, &QToolButton::clicked, action, &QAction::trigger);
-            featuredRow->addWidget(card);
-        };
-        addFeature(tr("Play now"), tr("Launch selected instance"), "media-playback-start", ui->actionLaunchInstance);
-        addFeature(tr("Skin Studio"), tr("Browse and change your look"), "user-identity", skinActionRef);
-        addFeature(tr("Music & video"), tr("Listen in Volcano"), "audio-headphones", musicActionRef);
-        centerLayout->addLayout(featuredRow);
-
         auto* libraryHeader = new QHBoxLayout();
         auto* libraryTitle = new QLabel(tr("YOUR LIBRARY"), center);
         libraryTitle->setObjectName(QStringLiteral("volcanoGlassSectionTitle"));
