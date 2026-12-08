@@ -1215,31 +1215,32 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         shell->setStyleSheet(QStringLiteral(R"(
             QFrame#volcanoGlassShell {
                 color: #fff9fa;
-                /* Layered translucent glass: a cool specular wash over Volcano crimson. */
+                /* Let the papercut artwork remain visible through the main glass pane. */
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 255, 255, 38),
-                    stop:0.08 rgba(255, 255, 255, 16),
-                    stop:0.28 rgba(116, 24, 42, 52),
-                    stop:0.68 rgba(36, 7, 17, 82),
-                    stop:1 rgba(12, 8, 16, 94));
-                border: 1px solid rgba(255, 255, 255, 118);
-                border-top: 1px solid rgba(255, 255, 255, 218);
-                border-left: 1px solid rgba(255, 235, 238, 148);
-                border-right: 1px solid rgba(255, 255, 255, 48);
-                border-radius: 30px;
+                    stop:0 rgba(255, 255, 255, 30),
+                    stop:0.06 rgba(255, 255, 255, 12),
+                    stop:0.24 rgba(255, 255, 255, 5),
+                    stop:0.48 rgba(130, 12, 34, 22),
+                    stop:0.78 rgba(35, 5, 15, 42),
+                    stop:1 rgba(10, 4, 10, 58));
+                border: 1px solid rgba(255, 255, 255, 105);
+                border-top: 1px solid rgba(255, 255, 255, 220);
+                border-left: 1px solid rgba(255, 235, 238, 150);
+                border-right: 1px solid rgba(255, 255, 255, 55);
+                border-radius: 28px;
             }
             QFrame#volcanoGlassSidebar {
                 background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
-                    stop:0 rgba(255, 255, 255, 64),
-                    stop:0.10 rgba(255, 255, 255, 28),
-                    stop:0.34 rgba(255, 255, 255, 12),
-                    stop:0.72 rgba(185, 30, 52, 34),
-                    stop:1 rgba(28, 7, 16, 54));
+                    stop:0 rgba(255, 255, 255, 42),
+                    stop:0.12 rgba(255, 255, 255, 20),
+                    stop:0.38 rgba(255, 255, 255, 7),
+                    stop:0.72 rgba(185, 30, 52, 22),
+                    stop:1 rgba(28, 7, 16, 38));
                 border: 1px solid rgba(255, 255, 255, 112);
-                border-top: 1px solid rgba(255, 255, 255, 205);
-                border-left: 1px solid rgba(255, 245, 246, 128);
-                border-right: 1px solid rgba(255, 190, 200, 58);
-                border-radius: 25px;
+                border-top: 1px solid rgba(255, 255, 255, 210);
+                border-left: 1px solid rgba(255, 245, 246, 135);
+                border-right: 1px solid rgba(255, 190, 200, 60);
+                border-radius: 24px;
             }
             QLabel#volcanoGlassBrand {
                 color: #fffafa; font-size: 20px; font-weight: 900;
@@ -1509,6 +1510,23 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         libraryHeader->addWidget(libraryHint);
         centerLayout->addLayout(libraryHeader);
         view->setObjectName(QStringLiteral("volcanoGlassInstanceView"));
+        // The native item view used to inherit an opaque grey platform palette.
+        // Make its frame a single rounded glass card and keep the scrolling surface clear.
+        view->setStyleSheet(QStringLiteral(R"(
+            QAbstractScrollArea#volcanoGlassInstanceView {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255,255,255,30),
+                    stop:0.16 rgba(255,255,255,12),
+                    stop:0.58 rgba(110,12,30,24),
+                    stop:1 rgba(12,5,12,42));
+                border: 1px solid rgba(255,255,255,92);
+                border-top: 1px solid rgba(255,255,255,185);
+                border-radius: 21px;
+            }
+        )"));
+        view->viewport()->setAttribute(Qt::WA_TranslucentBackground, true);
+        view->viewport()->setAutoFillBackground(false);
+        view->viewport()->setStyleSheet(QStringLiteral("background: transparent; border: none;"));
         view->setMinimumWidth(0);
         view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         QScroller::grabGesture(view->viewport(), QScroller::TouchGesture);
