@@ -225,6 +225,58 @@ private:
     QElapsedTimer m_clock;
 };
 
+class VolcanoWallpaperLayer final : public QWidget {
+public:
+    explicit VolcanoWallpaperLayer(QWidget* parent) : QWidget(parent)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        setAttribute(Qt::WA_NoSystemBackground, true);
+        setAttribute(Qt::WA_TranslucentBackground, true);
+        if (parent) {
+            setGeometry(parent->rect());
+            parent->installEventFilter(this);
+        }
+        lower();
+    }
+
+    void setWallpaper(const QString& path)
+    {
+        m_wallpaper = path.isEmpty() ? QPixmap() : QPixmap(path);
+        update();
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == parent() && event->type() == QEvent::Resize) {
+            setGeometry(static_cast<QWidget*>(parent())->rect());
+            update();
+        }
+        return QWidget::eventFilter(watched, event);
+    }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        if (m_wallpaper.isNull()) {
+            QLinearGradient fallback(0, 0, width(), height());
+            fallback.setColorAt(0.0, QColor("#3a1019"));
+            fallback.setColorAt(0.48, QColor("#170d13"));
+            fallback.setColorAt(1.0, QColor("#090a10"));
+            painter.fillRect(rect(), fallback);
+            return;
+        }
+        const QPixmap scaled = m_wallpaper.scaled(size(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        const int x = qMax(0, (scaled.width() - width()) / 2);
+        const int y = qMax(0, (scaled.height() - height()) / 2);
+        painter.drawPixmap(rect(), scaled, QRect(x, y, width(), height()));
+    }
+
+private:
+    QPixmap m_wallpaper;
+};
+
 class VolcanoClickSound final : public QObject {
 public:
     explicit VolcanoClickSound(QObject* parent = nullptr) : QObject(parent), m_sound(new QSoundEffect(this))
@@ -453,25 +505,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     auto* clickSound = new VolcanoClickSound(this);
     qApp->installEventFilter(clickSound);
 
-    // Keep wallpaper application in one place so selection, reset and startup
-    // restoration all use the same Qt stylesheet syntax (plain local paths).
-    ui->centralWidget->setAttribute(Qt::WA_StyledBackground, true);
-    auto setVolcanoWallpaper = [this](const QString& path) {
-        if (path.isEmpty() || !QFileInfo::exists(path)) {
-            ui->centralWidget->setStyleSheet(QStringLiteral(R"(
-                QWidget#centralWidget {
-                    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                        stop:0 #3a1019, stop:0.42 #170d13, stop:1 #090a10);
-                }
-            )"));
-            return;
-        }
-        QString localPath = QFileInfo(path).absoluteFilePath();
-        localPath.replace(QStringLiteral("\\"), QStringLiteral("/"));
-        localPath.replace(QStringLiteral("\""), QStringLiteral("\\\""));
-        ui->centralWidget->setStyleSheet(
-            QStringLiteral("QWidget#centralWidget { border-image: url(\"%1\") 0 0 0 0 stretch stretch; }").arg(localPath));
-        ui->centralWidget->update();
+    // Render the wallpaper on a dedicated bottom layer so later central-widget
+    // stylesheets cannot replace or hide the selected image.
+    auto* wallpaperLayer = new VolcanoWallpaperLayer(ui->centralWidget);
+    auto setVolcanoWallpaper = [wallpaperLayer](const QString& path) {
+        wallpaperLayer->setWallpaper(path.isEmpty() || !QFileInfo::exists(path) ? QString() : path);
     };
 
     setWindowIcon(APPLICATION->logo());
