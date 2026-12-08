@@ -168,32 +168,44 @@ public:
             parent->installEventFilter(this);
         }
         m_clock.start();
-        auto* timer = new QTimer(this);
+        m_timer = new QTimer(this);
         // Keep ambient motion inexpensive on older dual/quad-core systems.
-        timer->setInterval(100);
-        connect(timer, &QTimer::timeout, this, [this] {
+        m_timer->setInterval(100);
+        connect(m_timer, &QTimer::timeout, this, [this] {
             const QWidget* host = qobject_cast<const QWidget*>(this->parent());
-            if (!isVisible() || !host || !host->isVisible() || host->window()->isMinimized()) return;
+            if (!host || !host->isVisible() || host->window()->isMinimized()) {
+                m_timer->stop();
+                return;
+            }
             update();
         });
-        connect(qApp, &QGuiApplication::applicationStateChanged, timer, [timer](Qt::ApplicationState state) {
-            if (state == Qt::ApplicationActive && APPLICATION->updatesAreAllowed())
-                timer->start();
+        connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive && isVisible() && APPLICATION->updatesAreAllowed())
+                m_timer->start();
             else
-                timer->stop();
+                m_timer->stop();
         });
         // Pause all decorative repainting while Minecraft is launching or running.
-        connect(APPLICATION, &Application::updateAllowedChanged, timer, [timer](bool allowed) {
-            if (allowed && QGuiApplication::applicationState() == Qt::ApplicationActive)
-                timer->start();
+        connect(APPLICATION, &Application::updateAllowedChanged, this, [this](bool allowed) {
+            if (allowed && isVisible() && QGuiApplication::applicationState() == Qt::ApplicationActive)
+                m_timer->start();
             else
-                timer->stop();
+                m_timer->stop();
         });
-        if (QGuiApplication::applicationState() == Qt::ApplicationActive && APPLICATION->updatesAreAllowed())
-            timer->start();
     }
 
 protected:
+    bool event(QEvent* event) override
+    {
+        if (event->type() == QEvent::Show) {
+            if (QGuiApplication::applicationState() == Qt::ApplicationActive && APPLICATION->updatesAreAllowed())
+                m_timer->start();
+        } else if (event->type() == QEvent::Hide) {
+            m_timer->stop();
+        }
+        return QWidget::event(event);
+    }
+
     bool eventFilter(QObject* watched, QEvent* event) override
     {
         if (watched == parent() && event->type() == QEvent::Resize)
@@ -242,6 +254,7 @@ protected:
 
 private:
     QElapsedTimer m_clock;
+    QTimer* m_timer = nullptr;
 };
 
 class VolcanoWallpaperLayer final : public QWidget {
