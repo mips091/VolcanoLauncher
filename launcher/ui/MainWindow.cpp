@@ -1217,29 +1217,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 color: #fff9fa;
                 /* Let the papercut artwork remain visible through the main glass pane. */
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 255, 255, 30),
-                    stop:0.06 rgba(255, 255, 255, 12),
-                    stop:0.24 rgba(255, 255, 255, 5),
-                    stop:0.48 rgba(130, 12, 34, 22),
-                    stop:0.78 rgba(35, 5, 15, 42),
-                    stop:1 rgba(10, 4, 10, 58));
-                border: 1px solid rgba(255, 255, 255, 105);
-                border-top: 1px solid rgba(255, 255, 255, 220);
-                border-left: 1px solid rgba(255, 235, 238, 150);
-                border-right: 1px solid rgba(255, 255, 255, 55);
+                    stop:0 rgba(12, 8, 14, 112),
+                    stop:0.06 rgba(18, 8, 16, 118),
+                    stop:0.24 rgba(24, 7, 15, 126),
+                    stop:0.48 rgba(72, 5, 22, 132),
+                    stop:0.78 rgba(18, 4, 10, 150),
+                    stop:1 rgba(6, 3, 8, 166));
+                border: 1px solid rgba(255, 220, 225, 72);
+                border-top: 1px solid rgba(255, 235, 238, 118);
+                border-left: 1px solid rgba(255, 220, 225, 82);
+                border-right: 1px solid rgba(255, 255, 255, 30);
                 border-radius: 28px;
             }
             QFrame#volcanoGlassSidebar {
                 background: qlineargradient(x1:0, y1:0, x2:0.9, y2:1,
-                    stop:0 rgba(255, 255, 255, 42),
-                    stop:0.12 rgba(255, 255, 255, 20),
-                    stop:0.38 rgba(255, 255, 255, 7),
-                    stop:0.72 rgba(185, 30, 52, 22),
-                    stop:1 rgba(28, 7, 16, 38));
-                border: 1px solid rgba(255, 255, 255, 112);
-                border-top: 1px solid rgba(255, 255, 255, 210);
-                border-left: 1px solid rgba(255, 245, 246, 135);
-                border-right: 1px solid rgba(255, 190, 200, 60);
+                    stop:0 rgba(15, 9, 16, 174),
+                    stop:0.12 rgba(24, 8, 17, 184),
+                    stop:0.38 rgba(32, 7, 17, 174),
+                    stop:0.72 rgba(92, 8, 28, 158),
+                    stop:1 rgba(9, 4, 10, 190));
+                border: 1px solid rgba(255, 215, 222, 65);
+                border-top: 1px solid rgba(255, 230, 235, 112);
+                border-left: 1px solid rgba(255, 225, 230, 78);
+                border-right: 1px solid rgba(255, 190, 200, 34);
                 border-radius: 24px;
             }
             QLabel#volcanoGlassBrand {
@@ -1276,16 +1276,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 border-top: 1px solid rgba(255, 255, 255, 82);
                 border-radius: 15px;
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255, 255, 255, 24),
-                    stop:0.35 rgba(255, 255, 255, 8),
-                    stop:1 rgba(110, 12, 31, 24));
+                    stop:0 rgba(255, 255, 255, 12),
+                    stop:0.35 rgba(255, 255, 255, 4),
+                    stop:1 rgba(80, 5, 22, 82));
             }
             QToolButton#volcanoGlassNavItem:hover {
                 color: white;
                 /* Deep crimson liquid glass with a soft water-drop highlight. */
                 background: qradialgradient(cx:0.24, cy:0.12, radius:1.15,
-                    stop:0 rgba(255, 255, 255, 76),
-                    stop:0.16 rgba(255, 255, 255, 25),
+                    stop:0 rgba(255, 255, 255, 38),
+                    stop:0.16 rgba(255, 255, 255, 12),
                     stop:0.42 rgba(125, 8, 24, 112),
                     stop:1 rgba(55, 3, 13, 92));
                 border: 1px solid rgba(255, 255, 255, 68);
@@ -1294,8 +1294,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             QToolButton#volcanoGlassNavActive {
                 color: white;
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 rgba(255, 255, 255, 76), stop:0.12 rgba(235, 70, 83, 72),
-                    stop:1 rgba(170, 24, 42, 52));
+                    stop:0 rgba(255, 255, 255, 34), stop:0.12 rgba(135, 12, 32, 142),
+                    stop:1 rgba(55, 4, 16, 190));
                 border: 1px solid rgba(255, 255, 255, 145);
                 border-top: 1px solid rgba(255, 255, 255, 220);
             }
@@ -1330,10 +1330,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             QPushButton#volcanoGlassPrimary {
                 color: #fffafa; font-weight: 800; padding: 9px 17px;
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 rgba(255, 255, 255, 92),
-                    stop:0.10 rgba(255, 255, 255, 28),
-                    stop:0.38 rgba(220, 43, 65, 88),
-                    stop:1 rgba(92, 5, 24, 112));
+                    stop:0 rgba(255, 255, 255, 42),
+                    stop:0.10 rgba(255, 255, 255, 12),
+                    stop:0.38 rgba(145, 12, 34, 142),
+                    stop:1 rgba(38, 3, 14, 205));
                 border: 1px solid rgba(255, 255, 255, 105);
                 border-top: 1px solid rgba(255, 255, 255, 220);
                 border-radius: 16px;
