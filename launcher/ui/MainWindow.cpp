@@ -1203,12 +1203,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // true live refraction, so keep the material lightweight and readable.
         // Frosted crimson glass: keep the material translucent so the wallpaper and
         // layered light behind it remain visible instead of painting opaque gradients.
-        ui->centralWidget->setStyleSheet(QStringLiteral(R"(
-            QWidget#centralWidget {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #3a1019, stop:0.42 #170d13, stop:1 #090a10);
-            }
-        )"));
+        ui->centralWidget->setAttribute(Qt::WA_TranslucentBackground, true);
+        ui->centralWidget->setAutoFillBackground(false);
+        ui->centralWidget->setStyleSheet(QStringLiteral(
+            "QWidget#centralWidget { background: transparent; border: none; }"));
         shell->setAttribute(Qt::WA_TranslucentBackground, true);
         // Avoid a graphics effect on the shell: Qt renders the entire child tree to an offscreen
         // surface for effects, which can clip/shift layouts on some platform styles.
@@ -1498,12 +1496,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setStyleSheet(QStringLiteral(R"(
             QAbstractScrollArea#volcanoGlassInstanceView {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 rgba(255,255,255,30),
-                    stop:0.16 rgba(255,255,255,12),
-                    stop:0.58 rgba(110,12,30,24),
-                    stop:1 rgba(12,5,12,42));
-                border: 1px solid rgba(255,255,255,92);
-                border-top: 1px solid rgba(255,255,255,185);
+                    stop:0 rgba(16,10,17,218),
+                    stop:0.22 rgba(25,8,17,224),
+                    stop:0.62 rgba(58,6,22,218),
+                    stop:1 rgba(7,4,10,232));
+                border: 1px solid rgba(255,220,225,58);
+                border-top: 1px solid rgba(255,230,235,105);
                 border-radius: 21px;
             }
         )"));
