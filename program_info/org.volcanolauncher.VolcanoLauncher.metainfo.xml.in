@@ -62,12 +62,12 @@
   <releases>
     <release version="@Launcher_VERSION_NAME@" date="@Launcher_BUILD_TIMESTAMP@"></release>
   </releases>
-  <url type="homepage">https://github.com/FreesmTeam/VolcanoLauncher</url>
-  <url type="help">https://github.com/FreesmTeam/VolcanoLauncher</url>
-  <url type="bugtracker">https://github.com/FreesmTeam/VolcanoLauncher/issues</url>
-  <url type="contact">https://github.com/FreesmTeam/VolcanoLauncher/</url>
-  <url type="vcs-browser">https://github.com/FreesmTeam/VolcanoLauncher</url>
-  <url type="contribute">https://github.com/FreesmTeam/VolcanoLauncher/blob/develop/CONTRIBUTING.md</url>
+  <url type="homepage">https://github.com/mips091/VolcanoLauncher</url>
+  <url type="help">https://github.com/mips091/VolcanoLauncher</url>
+  <url type="bugtracker">https://github.com/mips091/VolcanoLauncher/issues</url>
+  <url type="contact">https://github.com/mips091/VolcanoLauncher/</url>
+  <url type="vcs-browser">https://github.com/mips091/VolcanoLauncher</url>
+  <url type="contribute">https://github.com/mips091/VolcanoLauncher/blob/develop/CONTRIBUTING.md</url>
   <url type="translate">https://hosted.weblate.org/projects/volcanolauncher/volcanolauncher-launcher/</url>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-fantasy">moderate</content_attribute>
