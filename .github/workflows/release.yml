@@ -44,9 +44,9 @@ jobs:
       - name: Package artifacts properly
         run: |
           mv ${{ github.workspace }}/VolcanoLauncher-source VolcanoLauncher-${{ env.VERSION }}
-          mv FreesmLauncher-Linux-Qt6-Portable*/VolcanoLauncher-portable.tar.gz VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv FreesmLauncher-*.AppImage/VolcanoLauncher-*-x86_64.AppImage VolcanoLauncher-Linux-x86_64.AppImage
-          mv FreesmLauncher-*.AppImage.zsync/VolcanoLauncher-*-x86_64.AppImage.zsync VolcanoLauncher-Linux-x86_64.AppImage.zsync
+          mv FreesmLauncher-Linux-Qt6-Portable*/FreesmLauncher-portable.tar.gz VolcanoLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv FreesmLauncher-*.AppImage/FreesmLauncher-Linux-x86_64.AppImage VolcanoLauncher-Linux-x86_64.AppImage
+          mv FreesmLauncher-*.AppImage.zsync/FreesmLauncher-Linux-x86_64.AppImage.zsync VolcanoLauncher-Linux-x86_64.AppImage.zsync
 
           tar --exclude='.git' -czf VolcanoLauncher-${{ env.VERSION }}.tar.gz VolcanoLauncher-${{ env.VERSION }}
 
