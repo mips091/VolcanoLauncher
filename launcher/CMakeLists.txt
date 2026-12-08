@@ -1484,6 +1484,7 @@ target_link_libraries(Launcher_logic
     Qt${QT_VERSION_MAJOR}::NetworkAuth
     Qt${QT_VERSION_MAJOR}::OpenGL
     Qt${QT_VERSION_MAJOR}::Multimedia
+    Qt${QT_VERSION_MAJOR}::WebEngineWidgets
     ${Launcher_QT_DBUS}
     ${Launcher_QT_LIBS}
 )
