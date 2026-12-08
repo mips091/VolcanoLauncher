@@ -1259,17 +1259,33 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             layout->setSpacing(10);
             auto tabs = new QTabWidget(dialog);
 
-            // Render streaming services inside the launcher so users do not
-            // have to switch to an external browser.
-            auto makeWebPage = [tabs](const QString& title, const QUrl& url) {
-                auto* view = new QWebEngineView(tabs);
-                view->setUrl(url);
-                tabs->addTab(view, title);
-                return view;
+            // Render streaming services inside the launcher. Create each
+            // WebEngine view only when its tab is first opened to avoid
+            // starting three browser renderers at once on lower-end systems.
+            auto addStreamingTab = [tabs](const QString& title, const QUrl& url) {
+                auto* page = new QWidget(tabs);
+                auto* pageLayout = new QVBoxLayout(page);
+                pageLayout->setContentsMargins(0, 0, 0, 0);
+                tabs->addTab(page, title);
+                auto loadPage = [page, pageLayout, url] {
+                    if (page->property("volcanoWebLoaded").toBool())
+                        return;
+                    auto* view = new QWebEngineView(page);
+                    view->setUrl(url);
+                    pageLayout->addWidget(view);
+                    page->setProperty("volcanoWebLoaded", true);
+                };
+                QObject::connect(tabs, &QTabWidget::currentChanged, page,
+                    [tabs, page, loadPage](int index) {
+                        if (tabs->widget(index) == page)
+                            loadPage();
+                    });
+                if (tabs->currentWidget() == page)
+                    loadPage();
             };
-            makeWebPage(tr("Spotify"), QUrl(QStringLiteral("https://open.spotify.com/")));
-            makeWebPage(tr("YouTube Music"), QUrl(QStringLiteral("https://music.youtube.com/")));
-            makeWebPage(tr("YouTube"), QUrl(QStringLiteral("https://www.youtube.com/")));
+            addStreamingTab(tr("Spotify"), QUrl(QStringLiteral("https://open.spotify.com/")));
+            addStreamingTab(tr("YouTube Music"), QUrl(QStringLiteral("https://music.youtube.com/")));
+            addStreamingTab(tr("YouTube"), QUrl(QStringLiteral("https://www.youtube.com/")));
 
             auto localPage = new QWidget(tabs);
             auto localLayout = new QVBoxLayout(localPage);
