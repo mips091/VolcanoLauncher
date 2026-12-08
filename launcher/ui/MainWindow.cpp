@@ -1798,7 +1798,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         )");
         topPlayButton->setStyleSheet(headerActionStyle);
-        addInstanceButton->setStyleSheet(headerActionStyle);
         centerHeader->addWidget(topPlayButton);
 
         auto* addInstanceButton = new QPushButton(QIcon::fromTheme("list-add"), tr("New instance"), center);
